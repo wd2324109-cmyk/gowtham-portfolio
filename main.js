@@ -87,6 +87,17 @@ send.onclick=async()=>{
   log.textContent='200 OK: Gowtham G, Erode, Tamil Nadu';send.textContent='Send it again';send.disabled=false;
 };
 
+/* ---------- project titles ---------- */
+const hop=(s,h=.16)=>{if(calm||s.busy)return;s.busy=1;s.animate([{transform:'none'},{transform:'scale(1.12,.82)',offset:.18},{transform:`translateY(${-h}em) rotate(${(Math.random()*14-7).toFixed(1)}deg) scale(.96,1.08)`,offset:.5},{transform:'scale(1.06,.92)',offset:.82},{transform:'none'}],{duration:620,easing:'ease-out'}).onfinish=()=>s.busy=0};
+$$('.hops').forEach(h=>{const w=h.dataset.word,eyes=h.classList.contains('eyes');h.setAttribute('aria-label',w);
+  h.innerHTML=[...w].map(c=>`<span aria-hidden="true">${eyes&&c==='i'?'\u0131<i class="eye"></i>':c}</span>`).join('');
+  h.addEventListener('pointerover',e=>{const s=e.target.closest('.hops>span');s&&hop(s)});h.addEventListener('click',()=>$$(':scope>span',h).forEach((s,i)=>setTimeout(()=>hop(s,.22),i*45)))});
+const eyes=$$('.eye'), eyeWord=$('.eyes');
+addEventListener('pointermove',e=>{const b=eyeWord.getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight+200)return;eyes.forEach(x=>{const r=x.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,k=Math.min(1,l/90)*.042;x.style.setProperty('--ex',(dx/l*k).toFixed(3)+'em');x.style.setProperty('--ey',(dy/l*k).toFixed(3)+'em')})},{passive:true});
+if(!calm)setInterval(()=>{eyeWord.classList.add('blink');setTimeout(()=>eyeWord.classList.remove('blink'),130)},4200);
+{const a=$('.hops:not(.eyes)>span');a.insertAdjacentHTML('beforeend','<button class="cap-hat" aria-label="Toss the graduation cap"><svg viewBox="0 0 100 62"><path d="M22 30v17c0 12 56 12 56 0V30" fill="#0e1a4a"/><path d="M50 4 98 24 50 44 2 24z" fill="#15256a"/><path d="M50 24 86 30v20" fill="none" stroke="#ffc933" stroke-width="4"/><circle cx="86" cy="53" r="5" fill="#ffc933"/></svg></button>');a.removeAttribute('aria-hidden');
+ const hat=$('.cap-hat');hat.addEventListener('click',e=>{e.stopPropagation();calm||hat.animate([{transform:'rotate(-14deg)'},{transform:'translate(.15em,-.85em) rotate(340deg)',offset:.5,easing:'ease-in'},{transform:'rotate(706deg)'}],{duration:1300,easing:'cubic-bezier(.2,.7,.4,1)'})})}
+
 /* ---------- admissions portal: a small version of the seat workflow ----------
    each state: seat look, wording, who decides next, and the moves open to them */
 const flow={
@@ -102,6 +113,7 @@ const flow={
  left:['','Transfer certificate issued. The seat is vacant again.','',[['Start again','waiting']]]};
 const pupils=[['Meena','waiting',5,'#ff6b4a','#a9714b'],['Arun','selected',2,'#35a268','#8d5c3b'],['Kavya','joined',8,'#8a5cf0','#b57f5c']].map(([name,at,seat,c,s])=>({name,at,seat,c,s}));
 const others={0:['#2746f0','#b57f5c'],3:['#0e1a4a','#8d5c3b'],6:['#ff6b4a','#b57f5c'],7:['#35a268','#a9714b'],11:['#2746f0','#8d5c3b']};
+let hall=null;const nameBox=$('.names');nameBox.innerHTML=pupils.map(p=>`<span>${p.name}</span>`).join('');const nameTags=$$('span',nameBox);
 const seats=$('.seats'), office=$('.office'), moves=$('.moves'), logList=$('.log ol'); let who=0, notes=['Kavya joined','Arun selected','Meena added to the waiting list'];
 seats.innerHTML=Array.from({length:12},(_,i)=>{const o=others[i],p=pupils.find(x=>x.seat===i);return `<div class="seat${o?' joined':''}${p?' mine':''}" style="--c:${(o||[p?.c])[0]};--s:${o?o[1]:p?.s}"><b></b><i></i><span>${p?p.name:''}</span></div>`}).join('');
 $('.pupils').innerHTML=pupils.map((p,i)=>`<button data-i="${i}">${p.name}</button>`).join('');
@@ -112,7 +124,8 @@ const showPupil=()=>{
   $('.now h3').textContent=p.name;$('.now .state').textContent=text;$('.who').textContent=by?`${by} decides`:'All done';
   moves.innerHTML=next.map(([n,to],i)=>`<button class="btn${i?' alt':''}" data-to="${to}">${n}</button>`).join('');
   logList.innerHTML=notes.slice(0,3).map(n=>`<li>${n}</li>`).join('');
-  const taken=$$('.seat.joined',seats).length,held=$$('.seat.held,.seat.kept',seats).length;seats.setAttribute('aria-label',`Classroom of 12 seats: ${taken} joined, ${held} held or kept, ${12-taken-held} vacant`);
+  if(hall){pupils.forEach((x,i)=>hall.set(i,x.at,flow[x.at][0]));hall.pick(who);nameTags.forEach((x,i)=>x.classList.toggle('on',i===who))}
+  const taken=$$('.seat.joined',seats).length,held=$$('.seat.held,.seat.kept',seats).length;hall&&hall.paint($$('.seat',seats).map(s=>(s.className.match(/kept|held|joined/)||[''])[0]),taken);seats.setAttribute('aria-label',`Classroom of 12 seats: ${taken} joined, ${held} held or kept, ${12-taken-held} vacant`);
 };
 $('.pupils').addEventListener('click',e=>{const b=e.target.closest('button');if(b){who=+b.dataset.i;showPupil()}});
 moves.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=pupils[who],by=flow[p.at][2];
@@ -120,14 +133,15 @@ moves.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 showPupil();
 
 /* ---------- model warehouse ---------- */
+let sent=0;
 const goods=['Boxes','Tyres','Drums','Crates','Pipes','Sacks'], stock=goods.map(()=>4); let order=[], busy=false, depot=null;
 const floor=$('.floor'), pinBox=$('.pins'); pinBox.innerHTML=goods.map((g,i)=>`<button data-i="${i}"></button>`).join('');
-const pins=$$('button',pinBox), said=$('#said'), pick=$('#pick'), steps=$$('.steps li');
+const pins=$$('button',pinBox), said=$('#said'), pick=$('#pick'), lucky=$('#lucky'), steps=$$('.steps li');
 const mark=n=>steps.forEach((x,i)=>x.classList.toggle('on',i<n));
 const paint=()=>{
   pins.forEach((b,i)=>{b.textContent=F.phone?`${goods[i]} ${stock[i]}`:`${goods[i]}, ${stock[i]} left`;b.setAttribute('aria-label',`${goods[i]}, ${stock[i]} left`);b.setAttribute('aria-pressed',order.includes(i))});
   $('#order').innerHTML=order.length?order.map(i=>`<li>${goods[i]}<button data-i="${i}" aria-label="Remove ${goods[i]}" ${busy?'hidden':''}>Remove</button></li>`).join(''):'<li class="empty">No products yet. Choose a rack in the model.</li>';
-  pick.disabled=busy||!order.length;if(!busy)mark(order.length?1:0);if(depot){depot.select(order);if(!busy)depot.stock(stock)}
+  pick.disabled=busy||!order.length;lucky.disabled=busy;if(!busy)mark(order.length?1:0);if(depot){depot.select(order);if(!busy)depot.stock(stock)}
 };
 const toggle=i=>{
   if(busy)return;
@@ -139,6 +153,7 @@ const toggle=i=>{
 };
 pinBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggle(+b.dataset.i)});
 $('#order').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggle(+b.dataset.i)});
+lucky.onclick=()=>{if(busy)return;order=goods.map((_,i)=>i).filter(i=>stock[i]).sort(()=>Math.random()-.5).slice(0,3);if(!order.length){stock.fill(4);order=[0,2,4]}paint();pick.onclick()};
 pick.onclick=async()=>{
   busy=true;paint();mark(2);
   const route=[...order].sort((a,b)=>b%3-a%3), x=i=>75+(i%3)*140, D=depot||{move:()=>wait(200),take:()=>wait(200),load:()=>wait(200),leave:()=>wait(200),back:()=>wait(200)};
@@ -147,7 +162,7 @@ pick.onclick=async()=>{
     await D.move(x(i),200);await D.move(x(i),i<3?142:258);await D.take(i,stock[i],n);stock[i]--;paint();await D.move(x(i),200);
   }
   mark(3);said.textContent='All picked. Loading the truck.';await D.move(400,200);await D.load();await wait(250);await D.leave();
-  depot&&depot.cheer();mark(4);said.textContent=`Delivered ${route.length} ${route.length>1?'products':'product'}. Stock is up to date.`;
+  depot&&depot.cheer();sent+=route.length;const n=$('#sent');n.textContent=sent;calm||n.animate([{transform:'scale(1.7) rotate(-8deg)'},{transform:'none'}],{duration:600,easing:'cubic-bezier(.34,1.56,.64,1)'});mark(4);said.textContent=`Delivered ${route.length} ${route.length>1?'products':'product'}. Stock is up to date.`;
   await wait(500);await D.back();order=[];busy=false;paint();mark(4);
 };
 paint(); addEventListener('resize',()=>paint());
@@ -174,7 +189,7 @@ const where=()=>{
   else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'The train leaves from here.'};
   else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
   else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Scroll, and I’ll walk you through.'}}
-  if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot';
+  if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office';
   talk(g); return g;
 };
 const meBox=$('#me'), bubble=$('#me p'); let mini=null, heard=new Set(), hush=0, lastLine='', since=0, sinceKey='';
@@ -188,6 +203,7 @@ const meet=M=>{mini=M.walker(meBox,where)};
 /* the models load once the page itself is up */
 F.ready.then(()=>import('./mini.js')).then(M=>{
   rail=M.railway($('#rail'));read();
+  try{hall=M.classroom($('#hall'),nameTags);hall.fill(others,pupils);hall.onpick=i=>{who=i;showPupil()};hall.recount=showPupil;$('.room').classList.add('live');showPupil()}catch(e){hall=null;console.error(e)}
   depot=M.warehouse($('#depot'),pins);depot.onpick=toggle;depot.stock(stock);paint();
   setTimeout(()=>meet(M),calm?0:1500);
 }).catch(e=>{console.error(e);floor.classList.add('plain')});

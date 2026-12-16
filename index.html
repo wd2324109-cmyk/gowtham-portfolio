@@ -58,10 +58,11 @@
 </section>
 
 <section id="project"><div class="wrap portal">
-  <h2 class="big">Admissions</h2>
-  <div class="intro"><p>The student admissions portal I build and maintain at Tamilnadu Model School, with React, Node.js, Express and PostgreSQL. It takes a student from the waiting list to a seat.</p><p>This is a simplified illustration with made-up students. Make each person’s decision and watch what happens to the seat.</p></div>
+  <h2 class="big hops" data-word="Admissions">Admissions</h2>
+  <div class="intro"><p>The student admissions portal I build and maintain at Tamilnadu Model School, with React, Node.js, Express and PostgreSQL. It takes a student from the waiting list to a seat.</p><p>This is a simplified illustration with made-up students. Make each person’s decision and watch them walk in, sit down or leave. You can also drag the room around.</p></div>
   <div class="office">
     <div class="room">
+      <canvas id="hall" aria-hidden="true"></canvas><div class="names" aria-hidden="true"></div>
       <div class="seats" role="img" aria-label="Classroom seats"></div>
       <ul class="key"><li class="vacant">Vacant</li><li class="kept">Kept</li><li class="held">Held</li><li class="joined">Joined</li></ul>
     </div>
@@ -79,15 +80,16 @@
   </div>
 </div>
 <div class="wrap">
-  <h2 class="big">Visibility</h2>
+  <h2 class="big hops eyes" data-word="Visibility">Visibility</h2>
   <div class="intro"><p>A sales order and inventory system. I worked on the Sales Order module, which schedules the picking and delivery of stored products.</p><p>The model below is a simplified illustration of that job. Choose up to three products, then schedule the pick.</p></div>
   <div class="plan">
     <div class="floor" role="group" aria-label="Model warehouse with six product racks"><canvas id="depot" aria-hidden="true"></canvas><div class="pins"></div></div>
     <div class="desk">
       <h3>Sales order</h3>
       <ul id="order"></ul>
-      <button class="btn" id="pick">Schedule the pick</button>
+      <div class="picks"><button class="btn" id="pick">Schedule the pick</button><button class="btn alt" id="lucky">Surprise me</button></div>
       <p id="said" role="status">Choose a rack to begin.</p>
+      <p class="tally"><b id="sent">0</b> <span>products delivered so far</span></p>
       <ol class="steps"><li>Ordered</li><li>Scheduled</li><li>Picked</li><li>Delivered</li></ol>
     </div>
   </div>
