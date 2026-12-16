@@ -26,7 +26,7 @@ const stops=[
  ['TVS','Java Developer Trainee','TVS Supply Chain Solutions','2024 to 2025',2024,['Developed and maintained web applications in Java SE and Java EE, with business logic and database integration.','Built REST APIs and microservices with Spring Boot and Spring MVC, using Spring Security for authentication and authorization.','Managed CRUD operations, optimised queries and migrated data in MySQL and PostgreSQL with Hibernate and JDBC.']],
  ['MCA','Master of Computer Applications','Erode Sengunthar Engineering College','2024 to 2026',2024],
  ['Intern','Intern, Administration and Quality Assurance','Tamilnadu Model School','2026, until June',2026,['Verified student admission records and supporting documents for accuracy and completeness.','Helped the quality team keep documents and data up to standard.']],
- ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I work as the team’s full stack software developer.','I joined the school as an intern and moved into this role when the internship ended.']]];
+ ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I build and maintain the admissions portal with React, Node.js, Express and PostgreSQL.','It covers seat allocation, joining, reconsideration and transfer certificates, with approvals at regional and state level.','I added role-based access, document checks, dashboards, logs and Excel reports.','I deployed an API version on AWS Lambda and wrote automated tests.']]];
 $('.stops').innerHTML=stops.map(([s,t,o,d,y,li],i)=>`<article class="stop${i?'':' on'}"><h3>${t}</h3><p class="at">${o}</p><p>${d}</p>${li?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</article>`).join('');
 $('.halts').innerHTML=stops.map(([s],i)=>`<button data-i="${i}">${s}</button>`).join('');
 const year=$('.year'); year.innerHTML=[...'2020'].map(()=>`<span><b>${[...'0123456789'].map(d=>`<i>${d}</i>`).join('')}</b></span>`).join('');
@@ -158,9 +158,9 @@ F.ready.then(()=>import('./mini.js')).then(M=>{
   setTimeout(()=>meet(M),calm?0:1500);
 }).catch(e=>{console.error(e);floor.classList.add('plain')});
 
-/* ---------- skills: group, then t = TVS, v = Visibility ---------- */
-const skills=[['Java','ltv'],['SQL','l'],['HTML','l'],['Spring Boot','ft'],['Spring MVC','ft'],['Spring Security','ft'],['React','f'],['Node.js','f'],['MySQL','dtv'],['PostgreSQL','dt'],['Hibernate','dt'],['JDBC','dt'],['Git','d'],['Windows','o'],['Linux','o']];
-const views={'':['All skills',n=>`${n} skills.`],l:['Languages',n=>`${n} languages.`],f:['Frameworks',n=>`${n} frameworks and libraries.`],d:['Tools and databases',n=>`${n} tools and databases.`],o:['Operating systems',n=>`${n} operating systems.`],t:['Used at TVS',n=>`${n} of these were part of my work at TVS Supply Chain Solutions.`],v:['Used on Visibility',n=>`${n} of these were part of my work on Visibility.`]};
+/* ---------- skills: group, then s = the school, t = TVS, v = Visibility ---------- */
+const skills=[['Java','ltv'],['JavaScript','ls'],['SQL','ls'],['HTML','ls'],['CSS','ls'],['Spring Boot','ft'],['Spring MVC','ft'],['Spring Security','ft'],['React','fs'],['Node.js','fs'],['Express','fs'],['Hono','fs'],['MySQL','dtv'],['PostgreSQL','dts'],['Hibernate','dt'],['JDBC','dt'],['Drizzle ORM','ds'],['AWS Lambda','ds'],['Git','ds'],['Windows','o'],['Linux','o']];
+const views={'':['All skills',n=>`${n} skills.`],l:['Languages',n=>`${n} languages.`],f:['Frameworks',n=>`${n} frameworks and libraries.`],d:['Tools, cloud and databases',n=>`${n} tools, cloud services and databases.`],o:['Operating systems',n=>`${n} operating systems.`],s:['Used at the school',n=>`${n} of these are part of my work at Tamilnadu Model School.`],t:['Used at TVS',n=>`${n} of these were part of my work at TVS Supply Chain Solutions.`],v:['Used on Visibility',n=>`${n} of these were part of my work on Visibility.`]};
 const ask=$('.ask'), list=$('.list');
 list.innerHTML=skills.map(([n,w],i)=>`<li data-w="${w}">${n}${i<skills.length-1?',':''}</li>`).join('');
 ask.innerHTML=Object.entries(views).map(([k,[n]])=>`<button data-k="${k}">${n}</button>`).join('');
