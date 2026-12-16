@@ -151,6 +151,7 @@ h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 
 .flat #top{background:linear-gradient(transparent 50%,var(--blue)),url(images/studio.jpg) 45% 0/cover}
 .flat #work{background:linear-gradient(90deg,transparent,#fff 48%),url(images/bridge.jpg) 0 30%/50% auto no-repeat #fff}
 
+@media(min-width:761px) and (max-width:1180px){.desk{padding:24px}.steps{grid-template-columns:repeat(2,1fr);gap:12px 8px}}
 @media(max-width:760px){
   nav{inset:8px 8px auto}nav>a{display:none}nav div{width:100%;justify-content:space-between}nav div a{font-size:15px;padding:0 9px}
   #me{width:154px;height:191px}#me button{bottom:20px;height:98px;width:60px;margin-left:-30px}#me p{bottom:116px;max-width:150px;font-size:14px;padding:8px 12px}
