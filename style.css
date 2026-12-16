@@ -75,7 +75,26 @@ h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 
 .stop h3{font-size:clamp(27px,2.7vw,44px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
 .stop .at{margin-top:12px;font-weight:700}
 .stop ul{padding-left:18px;margin-top:12px;font-size:16px;line-height:1.5}.stop li{margin:5px 0}.stop li::marker{color:var(--coral)}
-.halts{position:absolute;z-index:3;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:#fff;border-radius:20px;box-shadow:0 8px 28px #0e1a4a24}
+.cab{position:absolute;z-index:3;left:0;right:0;bottom:18px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;pointer-events:none}.cab>*{pointer-events:auto}
+.hunt{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:14px;font-weight:600;pointer-events:none}
+.hunt button{pointer-events:auto;min-height:44px;padding:0 20px;border:0;border-radius:15px;background:var(--coral);color:var(--navy);font-weight:700;box-shadow:0 5px 0 #c9431f;transition:transform .12s,box-shadow .12s}
+.hunt button:hover{transform:translateY(-2px);box-shadow:0 7px 0 #c9431f}.hunt button:active{transform:translateY(5px);box-shadow:none}
+.hunt span{padding:8px 14px;border-radius:13px;background:#fff}
+.lever{min-height:54px;padding:0 20px;border:0;border-radius:20px;background:#fff;color:var(--navy);font-weight:700;box-shadow:0 8px 28px #0e1a4a24;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s,background .2s}
+.lever:hover{background:var(--sun)}.lever:active{transform:scale(.94)}.lever.go{background:var(--blue);color:#fff}.lever.go:hover{background:#3c59ff}.lever.go.on{background:var(--navy)}
+.halts button{position:relative}.halts button::after{content:"";position:absolute;right:1px;top:-9px;width:22px;height:22px;border-radius:50%;background:var(--leaf,#35a268) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='m6 11 4 4 7-8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");border:2px solid #fff;transform:scale(0) rotate(-60deg);transition:transform .45s var(--pop)}
+.halts button.got::after{transform:none}
+/* ticket */
+.ticket{display:flex;margin-top:34px;padding:0;border:0;background:none;color:var(--navy);text-align:left;width:min(100%,520px);filter:drop-shadow(0 12px 14px #0e1a4a30);transform:rotate(-2deg);transition:transform .35s var(--pop)}
+.ticket:hover{transform:rotate(0) scale(1.02)}
+.tk,.stub{background:var(--sun);--n:radial-gradient(circle at 0 50%,#0000 9px,#000 9.5px) left/51% 100% no-repeat,linear-gradient(#000 0 0) right/50% 100% no-repeat}
+.tk{flex:1;display:grid;gap:6px;padding:20px 22px 18px 30px;border-radius:14px 4px 4px 14px;-webkit-mask:var(--n);mask:var(--n);font-size:16px;line-height:1.35}
+.tk b{font:900 27px/1 var(--display);letter-spacing:-.02em}
+.stub{display:grid;place-items:center;width:112px;padding:0 14px;border-left:3px dashed var(--navy);border-radius:4px 14px 14px 4px;background:var(--coral);text-align:center;font:800 20px/1.08 var(--display);transform-origin:0 0;transition:transform .25s}
+.ticket:hover .stub{transform:rotate(4deg)}
+.torn .stub{animation:tear 1s cubic-bezier(.5,0,.8,.5) forwards}@keyframes tear{20%{transform:rotate(14deg)}100%{transform:translate(90px,62vh) rotate(150deg);opacity:0}}
+.punch{display:flex;gap:7px;margin-top:6px}.punch i{width:24px;height:24px;border-radius:50%;border:2.5px solid var(--navy);transition:background .3s}.punch i.got{background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='m6 11 4 4 7-8' fill='none' stroke='%23ffc933' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/17px no-repeat}
+.halts{display:flex;gap:4px;padding:5px;background:#fff;border-radius:20px;box-shadow:0 8px 28px #0e1a4a24}
 .halts button{min-height:44px;padding:0 20px;border:0;border-radius:15px;background:none;font-weight:600;font-size:16px;transition:background .25s,color .25s}
 .halts button:hover{background:var(--sky)}
 .halts button[aria-current=step]{background:var(--sun)}
@@ -284,7 +303,7 @@ h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 
   .ride::before{width:100%;inset:0 0 auto;height:66%;background:linear-gradient(var(--sky) 68%,transparent)}
   .told{top:74px;transform:none;width:auto;right:var(--gut)}.year{font-size:70px}.stops{margin-top:2px;min-height:0}.stop h3{font-size:25px}.stop .at{margin-top:6px}.stop ul{font-size:15px;line-height:1.4;margin-top:6px}.stop li{margin:3px 0}
   .soft{-webkit-mask:linear-gradient(transparent 82%,#000);mask:linear-gradient(transparent 82%,#000)}
-  .halts{left:8px;right:8px;bottom:10px;transform:none}.halts button{flex:1;padding:0 2px;font-size:14px}
+  .cab{left:8px;right:8px;bottom:10px;gap:8px}.halts{order:3;width:100%}.halts button{flex:1;padding:0 2px;font-size:14px}.lever{flex:1;min-height:46px;border-radius:15px}.hunt button{font-size:15px;padding:0 16px}.hunt{font-size:15px;gap:10px}.hunt span{padding:6px 10px}.ticket{margin-top:22px}.stub{width:92px;font-size:17px}.tk{padding:16px 14px 14px 24px}
   .stage{justify-content:flex-start;padding-top:84px}
   .caps,.send{width:100%}.caps{align-items:start;min-height:190px}.cap p{margin-top:12px;font-size:18px}.send{margin-top:0}.stage.live .caps,.stage.live .send{width:100%}.send .btn{padding:0 16px}
   .scene{inset:330px 0 0}.stage.live .scene{top:362px}.tag{display:none}

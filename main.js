@@ -46,7 +46,7 @@ const read=()=>{
   const q=clamp(-top(S.say)/(S.say.offsetHeight-h)); words.forEach((w,i)=>w.classList.toggle('in',q*1.25>=(i+.5)/words.length));
 
   const J=clamp(-top(S.journey)/(S.journey.offsetHeight-h)), u=J*5, now=Math.min(4,Math.floor(u)+(u%1>.8?1:0)); rail&&rail.set(J);
-  if(now!==stop){stop=now;told.forEach((x,i)=>x.classList.toggle('on',i===now));halts.forEach((x,i)=>i===now?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));setYear(stops[now][4])}
+  if(now!==stop){stop=now;told.forEach((x,i)=>x.classList.toggle('on',i===now));halts.forEach((x,i)=>i===now?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));setYear(stops[now][4]);queueMicrotask(()=>showToy())}
 
   /* the page colour behind the tiles: blue, then white for the bridge, yellow for the layers, blue again */
   page.style.background=top(S.contact)<h?'var(--blue)':top(S.stack)<h?'var(--sun)':`color-mix(in srgb,#fff ${Math.round(b*100)}%,var(--blue))`;
@@ -58,6 +58,25 @@ const read=()=>{
 };
 addEventListener('scroll',read,{passive:true}); addEventListener('resize',read); read(); F.ready.then(read);
 
+/* five giant toys, five stamps */
+const toyNames=['Topple the giant books','Open the giant parcel','Toss the giant cap','Check the giant clipboard','Borrow the giant pencil'];
+const toyBtn=$('#toy'), stampNote=$('#stamps'), punch=$('.punch'), got=new Set();punch.innerHTML='<i></i>'.repeat(5);
+const showToy=()=>{toyBtn.textContent=toyNames[Math.max(0,stop)];stampNote.textContent=got.size===5?'Ticket full!':`${got.size} of 5 stamps`};
+const playToy=i=>{if(!rail)return;rail.play(i);if(got.has(i))return;got.add(i);
+  setTimeout(()=>{halts[i].classList.add('got');$$('i',punch)[i].classList.add('got');showToy();if(got.size===5){stampNote.textContent='Ticket full! You have seen my whole journey.';toot();rail.finale()}},calm?0:i===4?2600:1100)};
+toyBtn.onclick=()=>playToy(Math.max(0,stop));
+/* a small steam whistle, made from three notes; only ever heard after a press */
+let sound=null;const toot=()=>{rail&&rail.toot();try{sound??=new (window.AudioContext||window.webkitAudioContext)();sound.resume();const t=sound.currentTime+.02;
+  for(const [s,l] of [[0,.16],[.24,.6]])for(const f of [587,740,880]){const o=sound.createOscillator(),g=sound.createGain();o.type='triangle';o.frequency.setValueAtTime(f*.94,t+s);o.frequency.linearRampToValueAtTime(f,t+s+.06);g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(.035,t+s+.04);g.gain.setValueAtTime(.035,t+s+l*.7);g.gain.linearRampToValueAtTime(0,t+s+l);o.connect(g).connect(sound.destination);o.start(t+s);o.stop(t+s+l+.02)}}catch{}};
+$('#toot').onclick=toot;
+/* hold to drive: the page itself is the throttle */
+{const b=$('#drive');let on=false,v=0,prev=0;
+ const roll=t=>{const dt=Math.min(50,t-prev);prev=t;v+=((on?innerHeight*.00068:0)-v)*(1-Math.exp(-dt/(on?420:200)));const end=top0(S.journey)+S.journey.offsetHeight-innerHeight-2,y=Math.min(end,scrollY+v*dt);
+   if(y>=end)on=false;if(on||v>.02){lenis?lenis.scrollTo(y,{immediate:true}):scrollTo(0,y);requestAnimationFrame(roll)}else{v=0;b.classList.remove('on')}};
+ const go=()=>{if(on)return;on=true;if(!b.classList.contains('on')){b.classList.add('on');prev=performance.now();requestAnimationFrame(roll)}},halt=()=>on=false;
+ b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);go()});for(const n of ['pointerup','pointercancel','blur'])b.addEventListener(n,halt);
+ b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();go()}});b.addEventListener('keyup',halt);b.addEventListener('contextmenu',e=>e.preventDefault())}
+$('#ticket').onclick=async e=>{const b=e.currentTarget;if(b.classList.contains('torn'))return;b.classList.add('torn');toot();await wait(520);glide(top0(S.journey)+innerHeight*.12);setTimeout(()=>b.classList.remove('torn'),3500)};
 $('.halts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)glide(top0(S.journey)+(S.journey.offsetHeight-innerHeight)*(+b.dataset.i+.12)/5)});
 const top0=el=>el.getBoundingClientRect().top+scrollY;
 
@@ -265,7 +284,7 @@ const where=()=>{
     else g={key:'projfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
   else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g=tower?{key:'tower',hide:'tower',x:w*(ph?.8:.82),y:h*.6,outfit:'suit'}:{key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}
   else if(top(S.journey)<h*.45)g={key:'train',hide:'train',x:w*.72,y:h*.62,outfit:'shirt'};
-  else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'The train leaves from here.'};
+  else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'Got your ticket? The train leaves from here.'};
   else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
   else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Move a sticker, or scroll and I’ll walk you through.'}}
   if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office'; if(tower)tower.me=g.hide==='tower';
@@ -281,7 +300,7 @@ const meet=M=>{mini=M.walker(meBox,where)};
 
 /* the models load once the page itself is up */
 F.ready.then(()=>import('./mini.js')).then(M=>{
-  rail=M.railway($('#rail'));read();
+  rail=M.railway($('#rail'));rail.onplay=playToy;rail.ontoot=toot;read();
   try{hall=M.classroom($('#hall'),nameTags);hall.fill(others,pupils);hall.onpick=i=>{who=i;showPupil()};hall.recount=showPupil;$('.room').classList.add('live');showPupil()}catch(e){hall=null;console.error(e)}
   try{tower=M.tower($('#tower'));tags.forEach(t=>t.remove());stage.classList.add('live');sneak.hidden=false;
     $('.cap p').textContent='Keep scrolling and I’ll ride the lift down, floor by floor. Choose a floor to jump to it.';
