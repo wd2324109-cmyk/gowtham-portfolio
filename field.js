@@ -134,6 +134,7 @@ const start=async()=>{
       {k:1,r:[phone?W*.5-bw*.5:0,phone?-(bh-H)*.35:-(bh-H)*.32,bw,bh],e:phone?[0,0]:[0,1],dim:1,s:phone?[.3,.58]:[2,3]},
       {k:2,r:[0,0,1,1],e:[0,0],dim:1,s:[2,3]},
       {k:0,r:[phone?W*.5-cs*.455:W-cs*.94,phone?H*.06:H*.05,cs,cs],e:[0,0],dim:1,s:phone?[.36,.6]:[Math.min(.8,foot-.26),Math.min(1.05,foot-.03)]}];
+    api.face=scenes[0].r;
     api.pile=phone?{x:W*.5,y:H*.685,s:Math.min(W*.6,H*.29)}:{x:W*.67,y:H*.53,s:Math.min(W*.33,H*.42)};
     gl.uniform2f(U.res,W,H);gl.uniform1f(U.dpr,dpr);gl.uniform1f(U.narrow,phone?1:0);gl.uniform1f(U.small,phone?1:0);api.phone=phone;
   };
@@ -147,7 +148,7 @@ const start=async()=>{
     const dt=clamp(now-prev,4,120);prev=now;
     const k=calm?1:1-Math.exp(-dt/110);
     p+=((calm?Math.round(api.progress):api.progress)-p)*k;ex+=(api.explode-ex)*k;rx+=(api.rx-rx)*k;rz+=(api.rz-rz)*k;
-    mx+=(tx-mx)*k;my+=(ty-my)*k;push*=Math.exp(-dt/260);
+    mx+=(tx-mx)*k;my+=(ty-my)*k;push*=Math.exp(-dt/260);api.push=push;api.mx=mx;api.my=my;
     born??=now;api.intro=calm?1:clamp((now-born)/2400);
     api.view={rx,rz,ex};api.onframe&&api.onframe(p);
     if(api.hidden)return;

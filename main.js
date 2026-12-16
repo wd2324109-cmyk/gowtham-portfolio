@@ -102,6 +102,76 @@ if(!calm)setInterval(()=>{eyeWord.classList.add('blink');setTimeout(()=>eyeWord.
 {const a=$('.hops:not(.eyes)>span');a.insertAdjacentHTML('beforeend','<button class="cap-hat" aria-label="Toss the graduation cap"><svg viewBox="0 0 100 62"><path d="M22 30v17c0 12 56 12 56 0V30" fill="#0e1a4a"/><path d="M50 4 98 24 50 44 2 24z" fill="#15256a"/><path d="M50 24 86 30v20" fill="none" stroke="#ffc933" stroke-width="4"/><circle cx="86" cy="53" r="5" fill="#ffc933"/></svg></button>');a.removeAttribute('aria-hidden');
  const hat=$('.cap-hat');hat.addEventListener('click',e=>{e.stopPropagation();calm||hat.animate([{transform:'rotate(-14deg)'},{transform:'translate(.15em,-.85em) rotate(340deg)',offset:.5,easing:'ease-in'},{transform:'rotate(706deg)'}],{duration:1300,easing:'cubic-bezier(.2,.7,.4,1)'})})}
 
+/* ---------- home: stickers, sunglasses, a name that hops ---------- */
+const art3={
+ train:'<path d="M14 62V30q0-6 6-6h30v-8h14v8h22V12h26v50z" fill="#ff6b4a"/><path d="M90 20h16v16H90z" fill="#dce8ff"/><path d="M14 40h74v7H14z" fill="#ffc933"/><path d="M8 62h108v9H8z" fill="#0e1a4a"/><path d="M47 8h20v8H47zM10 34h6v12h-6z" fill="#0e1a4a"/><g fill="#2746f0" stroke="#0e1a4a" stroke-width="4"><circle cx="30" cy="74" r="11"/><circle cx="58" cy="74" r="11"/><circle cx="94" cy="72" r="14"/></g><circle cx="94" cy="72" r="4" fill="#ffc933"/>',
+ tower:'<path d="M22 14h64v74H22z" fill="#fff"/><path d="M22 14h64v5H22zM22 29h64v4H22zM22 44h64v4H22zM22 59h64v4H22zM22 73h64v4H22z" fill="#0e1a4a"/><path d="M22 19h64v10H22z" fill="#9cc4ff"/><path d="M22 33h64v11H22z" fill="#ffe2a0"/><path d="M22 48h64v11H22z" fill="#ff8c6e"/><path d="M22 63h64v10H22z" fill="#93d6a0"/><path d="M22 77h64v11H22z" fill="#2746f0"/><path d="M86 8h17v80H86z" fill="#dce8ff" stroke="#0e1a4a" stroke-width="4"/><path d="M88 46h13v15H88z" fill="#ff6b4a"/><path d="M32 2h34v10H32z" fill="#ffc933"/><g fill="#0e1a4a"><circle cx="40" cy="23" r="3"/><circle cx="66" cy="38" r="3"/><circle cx="50" cy="53" r="3"/></g>',
+ hall:'<path d="M8 8h104v54H8z" fill="#dca068"/><path d="M14 14h92v42H14z" fill="#0e1a4a"/><path d="M26 26h34M26 36h24" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m70 34 9 10 17-21" fill="none" stroke="#ffc933" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 64h64v9H28z" fill="#ff6b4a"/><path d="M34 73h7v17h-7zM79 73h7v17h-7z" fill="#0e1a4a"/><path d="M48 56h24v8H48z" fill="#fff"/><path d="M48 56h24v4H48z" fill="#2746f0"/>',
+ depot:'<path d="M14 24 60 6l46 18v60H14z" fill="#dca068"/><path d="M60 42v46L14 78V24z" fill="#e9b581"/><path d="M60 42 106 24v54L60 88z" fill="#c9854b"/><path d="M14 24 60 6l46 18-46 18z" fill="#f6cf9f"/><path d="m34 16 46 18v18l-10 4V38L24 20z" fill="#ff6b4a"/><path d="M22 60l18 5v9l-18-5z" fill="#fff"/>',
+ box:'<path d="M42 30V18q0-8 8-8h20q8 0 8 8v12" fill="none" stroke="#0e1a4a" stroke-width="8"/><path d="M12 30h96v54q0 4-4 4H16q-4 0-4-4z" fill="#ff6b4a"/><path d="M8 28h104v18H8z" fill="#ffc933"/><path d="M50 40h20v16H50z" fill="#0e1a4a"/><path d="M24 62h24v15H24z" fill="#fff"/><path d="M72 62h24v15H72z" fill="#dce8ff"/><path d="m32 66-4 4 4 4M40 66l4 4-4 4" fill="none" stroke="#2746f0" stroke-width="3"/><path d="M78 70h12" stroke="#2746f0" stroke-width="4"/>',
+ card:'<path d="M8 14h104v70H8z" fill="#fff"/><path d="M8 14h104v7H8zM8 77h104v7H8z" fill="#dce8ff"/><path d="M64 28v42" stroke="#9db4f5" stroke-width="3"/><path d="M18 34h36M18 46h36M18 58h24" stroke="#0e1a4a" stroke-width="4" stroke-linecap="round"/><path d="M82 27h22v25H82z" fill="#ffc933"/><circle cx="93" cy="39" r="7" fill="#ff6b4a"/><path d="M74 62h28M74 70h20" stroke="#2746f0" stroke-width="4" stroke-linecap="round"/>'};
+/* name, drawing, where it leads, place on a wide screen, place on a phone, tilt, what he says */
+const sheet=[
+ ['Train ride','train',()=>S.journey,'5%','13%','79%','9.5%',-9,'All aboard! My work and study, by train.'],
+ ['Tower','tower',()=>S.stack,'21%','20%','80%','49%',7,'Five floors, and one very strict guard.'],
+ ['Toolbox','box',()=>S.skills,'18.5%','42%','2%','51%',-5,'Everything in there, you can throw.'],
+ ['Classroom','hall',()=>office,'67%','14%','24%','62%',8,'Help Meena, Arun and Kavya get a seat.'],
+ ['Warehouse','depot',()=>planBox,'82%','21%','76%','68%',-7,'Pick an order and I’ll deliver it.'],
+ ['Postcard','card',()=>S.contact,'75%','60%','51%','70%',6,'Write to me. I do read them.']];
+const pad=$('.stickers'), tidy=$('#tidy'); let eyesMode='',eyesTill=0; const look=(m,ms=1400)=>{eyesMode=m;eyesTill=performance.now()+ms};
+pad.innerHTML=sheet.map(([n,k,,x,y,px,py],i)=>`<button class="stick" style="--i:${i};--x:${x};--y:${y};--px:${px};--py:${py}"><span><i><svg viewBox="0 0 120 94" aria-hidden="true">${art3[k]}</svg><b>${n}</b></i></span></button>`).join('');
+const sticks=$$('.stick',pad).map((el,i)=>{
+  const s={x:0,y:0,vx:0,vy:0,r:sheet[i][7],turn:0}, rest=sheet[i][7]; let from=null,live=false,last=0,far=0;
+  const draw=()=>el.style.transform=`translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) rotate(${(s.r+s.turn).toFixed(2)}deg)`; draw();
+  /* thrown stickers slide, bounce off the edges and stop */
+  const step=t=>{const dt=clamp(t-last,1,50)/16.7;last=t;
+    if(!from){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.92**dt;s.vy*=.92**dt;s.r+=s.vx*.12*dt;
+      const l=el.offsetLeft,t0=el.offsetTop,W=pad.clientWidth-el.offsetWidth,H=pad.clientHeight-el.offsetHeight,x=clamp(l+s.x,0,W),y=clamp(t0+s.y,F.phone?70:0,H);
+      if(x!==l+s.x){s.x=x-l;s.vx*=-.5}if(y!==t0+s.y){s.y=y-t0;s.vy*=-.5}}
+    s.turn+=((from?clamp(s.vx*1.4,-22,22):0)-s.turn)*(1-.8**dt);draw();
+    if(from||Math.abs(s.vx)+Math.abs(s.vy)>.15||Math.abs(s.turn)>.2)requestAnimationFrame(step);else live=false};
+  const wake=()=>{if(!live){live=true;last=performance.now();requestAnimationFrame(step)}};
+  el.addEventListener('pointerdown',e=>{if(e.button)return;from={x:e.clientX-s.x,y:e.clientY-s.y,px:e.clientX,py:e.clientY,t:performance.now()};far=0;s.vx=s.vy=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener('pointermove',e=>{if(!from)return;const nx=e.clientX-from.x,ny=e.clientY-from.y,now=performance.now(),dt=Math.max(1,(now-from.t)/16.7);far=Math.max(far,Math.hypot(e.clientX-from.px,e.clientY-from.py));if(far<7)return;
+    if(!el.classList.contains('held')){el.classList.add('held');look('wide',1e9)}
+    s.vx+=((nx-s.x)/dt-s.vx)*.5;s.vy+=((ny-s.y)/dt-s.vy)*.5;s.x=nx;s.y=ny;from.t=now;draw();wake()});
+  const drop=()=>{if(!from)return;from=null;setTimeout(()=>far=0,60);if(el.classList.contains('held')){el.classList.remove('held');tidy.hidden=false;look('happy');if(calm)s.vx=s.vy=0;wake()}};
+  el.addEventListener('pointerup',drop);el.addEventListener('pointercancel',drop);
+  el.addEventListener('click',()=>{if(far>=7){far=0;return}const t=sheet[i][2]();look('wink');glide(top0(t)-(t===office||t===planBox?(F.phone?80:100):0))});
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!from&&mini&&mini.landed&&scrollY<innerHeight*.3)speak(sheet[i][8],2600)});
+  return {home:()=>{const a=el.style.transform;Object.assign(s,{x:0,y:0,vx:0,vy:0,r:rest,turn:0});draw();if(!calm)el.animate([{transform:a},{transform:el.style.transform}],{duration:650,easing:'cubic-bezier(.34,1.4,.64,1)'})}};
+});
+tidy.onclick=()=>{sticks.forEach(s=>s.home());tidy.hidden=true;look('happy')};
+
+/* the letters hop, all but the one he is standing on */
+let grumble=0;const hopName=e=>{const s=e.target.closest('h1 span');if(!s||!document.documentElement.classList.contains('ready'))return;
+  const b=s.getBoundingClientRect(),m=meBox.getBoundingClientRect(),x=m.left+m.width/2;
+  if(mini&&x>b.left-6&&x<b.right+6&&scrollY<innerHeight*.5){const t=performance.now();if(t-grumble>6000){grumble=t;speak('Careful, I’m standing on this one!',2400)}return}hop(s,.13)};
+title.addEventListener('pointerover',hopName);title.addEventListener('pointerdown',hopName);
+
+/* a little display in each lens: it says hi, then two eyes follow the pointer */
+{const c=$('#shades'),g=c.getContext('2d'),BOX=[440,170,370,230],LENS=[[540,313,-13],[703,258,-13]],CO=10,RO=6,P=10.6;
+ const pic={H:['1...1','1...1','11111','1...1','1...1','1...1'],I:['111','.1.','.1.','.1.','.1.','111'],eye:['.11.','1111','1111','.11.'],wide:['.1111.','11..11','11..11','11..11','11..11','.1111.'],happy:['..11..','.1111.','11..11'],shut:['11111']};
+ let px=innerWidth/2,py=innerHeight*.4,blink=0,next=3200,born=0,glance=[0,0],moved=-1e9,drawn='',shown=0;
+ addEventListener('pointermove',e=>{px=e.clientX;py=e.clientY;moved=performance.now()},{passive:true});
+ const paint=now=>{requestAnimationFrame(paint);if(!F.ok||!F.face||scrollY>innerHeight*.3){if(shown){c.style.opacity=shown=0}return}
+  if(!born){if(F.intro<1)return;born=now}
+  const [fx,fy,side]=F.face,u=side/1440,d=Math.min(devicePixelRatio||1,2),W=BOX[2]*u,H=BOX[3]*u;
+  const cx=fx+620*u,cy=fy+286*u,near=Math.exp(-((F.mx-cx)**2+(F.my-cy)**2)/22000);
+  const o=clamp((now-born)/300)*clamp(1-scrollY/(innerHeight*.05))*clamp(1-(F.push||0)*near*2.2);c.style.opacity=o.toFixed(2);shown=o;if(!o)return;
+  if(now-moved>2500&&now>next-400&&!calm)glance=[Math.round(Math.random()*4-2),Math.round(Math.random()*2-1)];
+  if(now>next){blink=now+130;next=now+2200+Math.random()*3200}
+  const idle=now-moved>2500,ox=idle?glance[0]:Math.round(clamp((px-cx)/(innerWidth*.16),-1,1)*3),oy=idle?glance[1]:Math.round(clamp((py-cy)/(innerHeight*.28),-1,1));
+  const mode=now-born<1900?'hi':now<eyesTill?eyesMode:'',k=[mode,ox,oy,now<blink&&!calm,W|0,d].join();if(k===drawn)return;drawn=k;
+  c.width=W*d;c.height=H*d;c.style.cssText=`width:${W}px;height:${H}px;transform:translate(${fx+BOX[0]*u}px,${fy+BOX[1]*u}px);opacity:${o}`;g.scale(d*u,d*u);g.translate(-BOX[0],-BOX[1]);
+  LENS.forEach(([x,y,a],i)=>{const name=mode==='hi'?'HI'[i]:mode==='wide'?'wide':mode==='happy'?'happy':mode==='wink'?(i?'shut':'eye'):now<blink&&!calm?'shut':'eye',p=pic[name];
+   const w=p[0].length,h=p.length,sx=Math.round((CO-w)/2)+(mode==='hi'||mode==='wide'||mode==='happy'?0:ox),sy=Math.round((RO-h)/2)+(mode==='hi'||mode==='wide'?0:oy);
+   g.save();g.translate(x,y);g.rotate(a*Math.PI/180);
+   for(let r=0;r<RO;r++)for(let q=0;q<CO;q++){const on=p[r-sy]?.[q-sx]==='1';g.fillStyle=on?'#ffc933':'#ffffff12';g.beginPath();g.arc((q-(CO-1)/2)*P,(r-(RO-1)/2)*P,on?4.5:2.2,0,7);g.fill()}
+   g.restore()})};
+ requestAnimationFrame(paint);
+ S.top.addEventListener('pointerdown',e=>{if(!e.target.closest('button,h1'))setTimeout(()=>look('wide',1300),250)})}
+
 /* ---------- admissions portal: a small version of the seat workflow ----------
    each state: seat look, wording, who decides next, and the moves open to them */
 const flow={
@@ -197,7 +267,7 @@ const where=()=>{
   else if(top(S.journey)<h*.45)g={key:'train',hide:'train',x:w*.72,y:h*.62,outfit:'shirt'};
   else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'The train leaves from here.'};
   else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
-  else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Scroll, and I’ll walk you through.'}}
+  else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Move a sticker, or scroll and I’ll walk you through.'}}
   if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office'; if(tower)tower.me=g.hide==='tower';
   talk(g); return g;
 };
@@ -332,5 +402,5 @@ flyBtn.onclick=async()=>{
 $('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy my email',2200)};
 $('#up').onclick=()=>lenis?lenis.scrollTo(0,{duration:3.2}):scrollTo({top:0,behavior:calm?'auto':'smooth'});
 /* a click on the portrait scatters its tiles */
-for(const s of [S.top,S.contact])s.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,textarea,label,.card')&&F.poke)F.poke(e.clientX,e.clientY)});
+for(const s of [S.top,S.contact])s.addEventListener('pointerdown',e=>{if(!e.target.closest('h1,button,a,input,textarea,label,.card')&&F.poke)F.poke(e.clientX,e.clientY)});
 }
