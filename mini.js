@@ -147,7 +147,7 @@ export const walker=(host,where)=>{
     const speed=Math.abs(vx),walk=clamp(speed/70);phase+=speed*s/unit*3.3;wave=Math.max(0,wave-s);
     const front=walk<.25||flying>.5,yaw=front?clamp((mx-x)/innerWidth*.8,-.4,.4):Math.sign(vx)*1.25;turn+=(yaw-turn)*(1-Math.exp(-dt/130));me.group.rotation.y=turn;
     me.wear(g.outfit);me.pose(dt,now,{phase,walk,fly:flying,wave:wave>0&&flying<.3?1:0,look:front?clamp((mx-x)/innerWidth*1.5,-.7,.7):0,nod:front?clamp((my-y+unit*1.7)/innerHeight*.7,-.35,.3):0});
-    blob.material.opacity=.26*(1-flying);me.group.scale.setScalar(Math.max(.01,size));
+    blob.material.opacity=.26*(1-flying)*size;blob.scale.setScalar(Math.max(.01,size));me.group.scale.setScalar(Math.max(.01,size));
     host.style.transform=`translate3d(${(x-W/2).toFixed(1)}px,${(y-foot).toFixed(1)}px,0)`;host.classList.toggle('left',g.left||x>innerWidth-275);
     api.landed=held&&Math.abs(vx)<60;r.render(scene,cam);
   };

@@ -26,7 +26,7 @@ const stops=[
  ['TVS','Java Developer Trainee','TVS Supply Chain Solutions','2024 to 2025',2024,['Developed and maintained web applications in Java SE and Java EE, with business logic and database integration.','Built REST APIs and microservices with Spring Boot and Spring MVC, using Spring Security for authentication and authorization.','Managed CRUD operations, optimised queries and migrated data in MySQL and PostgreSQL with Hibernate and JDBC.']],
  ['MCA','Master of Computer Applications','Erode Sengunthar Engineering College','2024 to 2026',2024],
  ['Intern','Intern, Administration and Quality Assurance','Tamilnadu Model School','February to June 2026',2026,['Verified student admission records and supporting documents for accuracy and completeness.','Helped the quality team keep documents and data up to standard.']],
- ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I build and maintain the admissions portal with React, Node.js, Express and PostgreSQL.','It covers seat allocation, joining, reconsideration and transfer certificates, with approvals at regional and state level.','I added role-based access, document checks, dashboards, logs and Excel reports.','I deployed an API version on AWS Lambda and wrote automated tests.']]];
+ ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I develop, test, deploy and maintain the student admissions portal, from the interface to the database.','You can try a small version of it under Projects.']]];
 $('.stops').innerHTML=stops.map(([s,t,o,d,y,li],i)=>`<article class="stop${i?'':' on'}"><h3>${t}</h3><p class="at">${o}</p><p>${d}</p>${li?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</article>`).join('');
 $('.halts').innerHTML=stops.map(([s],i)=>`<button data-i="${i}">${s}</button>`).join('');
 const year=$('.year'); year.innerHTML=[...'2020'].map(()=>`<span><b>${[...'0123456789'].map(d=>`<i>${d}</i>`).join('')}</b></span>`).join('');
@@ -87,6 +87,38 @@ send.onclick=async()=>{
   log.textContent='200 OK: Gowtham G, Erode, Tamil Nadu';send.textContent='Send it again';send.disabled=false;
 };
 
+/* ---------- admissions portal: a small version of the seat workflow ----------
+   each state: seat look, wording, who decides next, and the moves open to them */
+const flow={
+ waiting:['kept','On the waiting list. A seat is kept while the headmaster asks the family.','Headmaster',[['Willing','selected'],['Not willing','unwilling']]],
+ selected:['held','Selected. The seat is held until the student arrives.','Headmaster',[['Joined','joined'],['Did not join','absent']]],
+ unwilling:['','Not willing, so the seat is free for someone else.','Headmaster',[['Reconsider','waiting']]],
+ absent:['held','Reported as not joined. The seat stays held until that is approved.','Regional coordinator',[['Approve','released']]],
+ released:['','Not joining, approved. The seat is vacant again.','Headmaster',[['Reconsider','waiting']]],
+ joined:['joined','Joined, and the seat is taken.','Headmaster',[['Request transfer certificate','tc1']]],
+ tc1:['joined','Transfer certificate requested. The student keeps the seat for now.','Regional coordinator',[['Approve','tc2'],['Reject','joined']]],
+ tc2:['joined','Approved by the regional coordinator.','State coordinator',[['Approve','tc3'],['Reject','joined']]],
+ tc3:['joined','Approved by the state coordinator.','Enrollment team',[['Issue certificate','left']]],
+ left:['','Transfer certificate issued. The seat is vacant again.','',[['Start again','waiting']]]};
+const pupils=[['Meena','waiting',5,'#ff6b4a','#a9714b'],['Arun','selected',2,'#35a268','#8d5c3b'],['Kavya','joined',8,'#8a5cf0','#b57f5c']].map(([name,at,seat,c,s])=>({name,at,seat,c,s}));
+const others={0:['#2746f0','#b57f5c'],3:['#0e1a4a','#8d5c3b'],6:['#ff6b4a','#b57f5c'],7:['#35a268','#a9714b'],11:['#2746f0','#8d5c3b']};
+const seats=$('.seats'), office=$('.office'), moves=$('.moves'), logList=$('.log ol'); let who=0, notes=['Kavya joined','Arun selected','Meena added to the waiting list'];
+seats.innerHTML=Array.from({length:12},(_,i)=>{const o=others[i],p=pupils.find(x=>x.seat===i);return `<div class="seat${o?' joined':''}${p?' mine':''}" style="--c:${(o||[p?.c])[0]};--s:${o?o[1]:p?.s}"><b></b><i></i><span>${p?p.name:''}</span></div>`}).join('');
+$('.pupils').innerHTML=pupils.map((p,i)=>`<button data-i="${i}">${p.name}</button>`).join('');
+const showPupil=()=>{
+  const p=pupils[who],[,text,by,next]=flow[p.at];
+  pupils.forEach((x,i)=>{const s=$$('.seat',seats)[x.seat];s.className=`seat mine ${flow[x.at][0]}${i===who?' pick':''}`});
+  $$('.pupils button').forEach((b,i)=>b.setAttribute('aria-pressed',i===who));
+  $('.now h3').textContent=p.name;$('.now .state').textContent=text;$('.who').textContent=by?`${by} decides`:'All done';
+  moves.innerHTML=next.map(([n,to],i)=>`<button class="btn${i?' alt':''}" data-to="${to}">${n}</button>`).join('');
+  logList.innerHTML=notes.slice(0,3).map(n=>`<li>${n}</li>`).join('');
+  const taken=$$('.seat.joined',seats).length,held=$$('.seat.held,.seat.kept',seats).length;seats.setAttribute('aria-label',`Classroom of 12 seats: ${taken} joined, ${held} held or kept, ${12-taken-held} vacant`);
+};
+$('.pupils').addEventListener('click',e=>{const b=e.target.closest('button');if(b){who=+b.dataset.i;showPupil()}});
+moves.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=pupils[who],by=flow[p.at][2];
+  notes.unshift(`${p.name}: ${b.textContent.toLowerCase()}${by?`, ${by.toLowerCase()}`:''}`);p.at=b.dataset.to;showPupil();$('button',moves).focus({preventScroll:true})});
+showPupil();
+
 /* ---------- model warehouse ---------- */
 const goods=['Boxes','Tyres','Drums','Crates','Pipes','Sacks'], stock=goods.map(()=>4); let order=[], busy=false, depot=null;
 const floor=$('.floor'), pinBox=$('.pins'); pinBox.innerHTML=goods.map((g,i)=>`<button data-i="${i}"></button>`).join('');
@@ -131,8 +163,10 @@ const where=()=>{
   if(top(S.contact)<h*.5){const b=hello.getBoundingClientRect(),n=document.createRange();n.selectNodeContents(hello);const q=n.getBoundingClientRect(),fs=parseFloat(getComputedStyle(hello).fontSize),en=hello.lang==='en';
     g={key:'contact'+hello.lang,x:q.right-fs*(en?.27:.45),y:b.top+(en?perch(hello,'o'):b.height*.24),outfit:'suit',left:true,line:'Thanks for walking with me.'}}
   else if(top(S.skills)<h*.5){const b=skillHead.getBoundingClientRect();g=b.bottom>(ph?190:170)&&b.bottom<h-30?{key:'skillhead',x:w*mix(ph?.84:.62,ph?.84:.8,1-b.bottom/h),y:b.bottom,outfit:'shirt',line:'Try the filters below.'}:{key:'skillfloor',x:w*(ph?.86:.93),y:floorY,outfit:'shirt'}}
-  else if(top(S.project)<h*.5){const b=planBox.getBoundingClientRect();
-    if(b.top<(ph?170:190)&&b.bottom>h*.42)g={key:'depot',hide:'depot',x:b.left+b.width*(ph?.7:.48),y:Math.max(190,b.top+b.height*.4),outfit:'shirt'};
+  else if(top(S.project)<h*.5){const b=planBox.getBoundingClientRect(),o=office.getBoundingClientRect(),lip=ph?170:190;
+    if(o.top>=lip&&o.top<h-30)g={key:'office',x:mix(o.right-90,o.left+o.width*(ph?.7:.48),1-(o.top-190)/(h-220)),y:o.top,outfit:'suit'};
+    else if(o.top<lip&&o.bottom>h*.3)g={key:'office',hide:'office',x:o.left+o.width*(ph?.7:.48),y:Math.max(190,o.top),outfit:'suit'};
+    else if(b.top<(ph?170:190)&&b.bottom>h*.42)g={key:'depot',hide:'depot',x:b.left+b.width*(ph?.7:.48),y:Math.max(190,b.top+b.height*.4),outfit:'shirt'};
     else if(b.top>=(ph?170:190)&&b.top<h-30)g={key:'plan',x:mix(b.right-90,b.left+b.width*(ph?.7:.48),1-(b.top-190)/(h-220)),y:b.top,outfit:'shirt'};
     else g={key:'projfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
   else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g={key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}

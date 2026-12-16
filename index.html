@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gowtham G, full stack developer</title>
-<meta name="claude:search" content="Personal portfolio website of Gowtham G, a full stack software developer. One WebGL field of tiles forms a studio portrait, breaks apart on scroll, rebuilds as a bridge portrait, becomes a 3D stack of software layers, then returns as the portrait. A miniature Gowtham walks the whole page with the visitor. A miniature model railway rides through the work history, and a miniature 3D warehouse picks and ships an order. Bright cobalt blue, white and yellow with big friendly rounded type.">
+<meta name="claude:search" content="Personal portfolio website of Gowtham G, a full stack software developer. One WebGL field of tiles forms a studio portrait, breaks apart on scroll, rebuilds as a bridge portrait, becomes a 3D stack of software layers, then returns as the portrait. An admissions demo moves made-up students from waiting list to seat. A miniature Gowtham walks the whole page with the visitor. A miniature model railway rides through the work history, and a miniature 3D warehouse picks and ships an order. Bright cobalt blue, white and yellow with big friendly rounded type.">
 <meta name="description" content="Gowtham G is a full stack software developer in Tamil Nadu working with Java, Spring Boot, React, MySQL and PostgreSQL.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232746f0'/%3E%3Ctext x='16' y='24' font-family='Gabarito,Arial,sans-serif' font-weight='900' font-size='23' text-anchor='middle' fill='%23ffc933'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/studio.jpg">
@@ -16,7 +16,7 @@
 </head>
 <body>
 <canvas id="field" role="img" aria-label="Portraits of Gowtham, in a dark suit and on an old iron railway bridge, drawn from thousands of small tiles"></canvas>
-<nav aria-label="Sections"><a href="#top">Gowtham G</a><div><a href="#work">Work</a><a href="#stack">Approach</a><a href="#project">Project</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></nav>
+<nav aria-label="Sections"><a href="#top">Gowtham G</a><div><a href="#work">Work</a><a href="#stack">Approach</a><a href="#project">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></nav>
 
 <div id="me"><canvas aria-hidden="true"></canvas><p aria-hidden="true"></p><button aria-label="Wave to the miniature Gowtham"></button></div>
 
@@ -57,7 +57,28 @@
   </div>
 </section>
 
-<section id="project"><div class="wrap">
+<section id="project"><div class="wrap portal">
+  <h2 class="big">Admissions</h2>
+  <div class="intro"><p>The student admissions portal I build and maintain at Tamilnadu Model School, with React, Node.js, Express and PostgreSQL. It takes a student from the waiting list to a seat.</p><p>This is a simplified illustration with made-up students. Make each person’s decision and watch what happens to the seat.</p></div>
+  <div class="office">
+    <div class="room">
+      <div class="seats" role="img" aria-label="Classroom seats"></div>
+      <ul class="key"><li class="vacant">Vacant</li><li class="kept">Kept</li><li class="held">Held</li><li class="joined">Joined</li></ul>
+    </div>
+    <div class="case">
+      <div class="pupils" role="group" aria-label="Choose a student"></div>
+      <div class="now"><h3></h3><p class="state" role="status"></p></div>
+      <div class="act"><p class="who"></p><div class="moves"></div></div>
+      <div class="log"><h4>Activity log</h4><ol></ol></div>
+    </div>
+  </div>
+  <div class="facts">
+    <div><h3>The right person decides</h3><p>Headmasters, regional coordinators and state coordinators each see only the steps that are theirs.</p></div>
+    <div><h3>Careful with access</h3><p>Token-based sign-in, hashed passwords, rate limiting and automatic sign-out when someone walks away.</p></div>
+    <div><h3>Reported and tested</h3><p>Dashboards, document checks, logs and Excel reports, with automated tests and an API version on AWS Lambda.</p></div>
+  </div>
+</div>
+<div class="wrap">
   <h2 class="big">Visibility</h2>
   <div class="intro"><p>A sales order and inventory system. I worked on the Sales Order module, which schedules the picking and delivery of stored products.</p><p>The model below is a simplified illustration of that job. Choose up to three products, then schedule the pick.</p></div>
   <div class="plan">
