@@ -171,13 +171,15 @@ paint(); addEventListener('resize',()=>paint());
 const ruler=document.createElement('canvas').getContext('2d');
 /* the line a figure can stand on: the top of a small letter, inside a line of display type */
 const perch=(el,ch)=>{const c=getComputedStyle(el),fs=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||fs;ruler.font=`${c.fontWeight} ${fs}px "Gabarito"`;const m=ruler.measureText(ch);return (lh-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent-m.actualBoundingBoxAscent};
-const mix=(a,b,t)=>a+(b-a)*clamp(t), planBox=$('.plan'), skillHead=$('#skills h2');
+const mix=(a,b,t)=>a+(b-a)*clamp(t), planBox=$('.plan'), toolbox=$('.box');
 const where=()=>{
   const h=innerHeight,w=document.documentElement.clientWidth,ph=F.phone,floorY=h-(ph?6:16),top=e=>e.getBoundingClientRect().top;
   let g;
   if(top(S.contact)<h*.5){const b=hello.getBoundingClientRect(),n=document.createRange();n.selectNodeContents(hello);const q=n.getBoundingClientRect(),fs=parseFloat(getComputedStyle(hello).fontSize),en=hello.lang==='en';
     g={key:'contact'+hello.lang,x:q.right-fs*(en?.27:.45),y:b.top+(en?perch(hello,'o'):b.height*.24),outfit:'suit',left:true,line:'Thanks for walking with me.'}}
-  else if(top(S.skills)<h*.5){const b=skillHead.getBoundingClientRect();g=b.bottom>(ph?190:170)&&b.bottom<h-30?{key:'skillhead',x:w*mix(ph?.84:.62,ph?.84:.8,1-b.bottom/h),y:b.bottom,outfit:'shirt',line:'Try the filters below.'}:{key:'skillfloor',x:w*(ph?.86:.93),y:floorY,outfit:'shirt'}}
+  else if(top(S.skills)<h*.5){const b=toolbox.getBoundingClientRect(),lip=ph?160:180;
+    g=b.top>=lip&&b.top<h-20?{key:'toolbox',x:b.right-(ph?58:100),y:b.top,outfit:'shirt',left:true,line:ph?'Tap a block, or shake the box.':'Pick one up and throw it.'}
+      :b.top<lip?{key:'toolbox',hide:'toolbox',x:b.right-(ph?58:100),y:Math.max(lip,b.top),outfit:'shirt'}:{key:'skillfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
   else if(top(S.project)<h*.5){const b=planBox.getBoundingClientRect(),o=office.getBoundingClientRect(),lip=ph?170:190;
     if(o.top>=lip&&o.top<h-30)g={key:'office',x:mix(o.right-90,o.left+o.width*(ph?.7:.48),1-(o.top-190)/(h-220)),y:o.top,outfit:'suit'};
     else if(o.top<lip&&o.bottom>h*.3)g={key:'office',hide:'office',x:o.left+o.width*(ph?.7:.48),y:Math.max(190,o.top),outfit:'suit'};
@@ -212,11 +214,56 @@ F.ready.then(()=>import('./mini.js')).then(M=>{
 const skills=[['Java','ltv'],['JavaScript','ls'],['SQL','ls'],['HTML','ls'],['CSS','ls'],['Spring Boot','ft'],['Spring MVC','ft'],['Spring Security','ft'],['React','fs'],['Node.js','fs'],['Express','fs'],['Hono','fs'],['MySQL','dtv'],['PostgreSQL','dts'],['Hibernate','dt'],['JDBC','dt'],['Drizzle ORM','ds'],['AWS Lambda','ds'],['Git','ds'],['Windows','o'],['Linux','o']];
 const views={'':['All skills',n=>`${n} skills.`],l:['Languages',n=>`${n} languages.`],f:['Frameworks',n=>`${n} frameworks and libraries.`],d:['Tools, cloud and databases',n=>`${n} tools, cloud services and databases.`],o:['Operating systems',n=>`${n} operating systems.`],s:['Used at the school',n=>`${n} of these are part of my work at Tamilnadu Model School.`],t:['Used at TVS',n=>`${n} of these were part of my work at TVS Supply Chain Solutions.`],v:['Used on Visibility',n=>`${n} of these were part of my work on Visibility.`]};
 const ask=$('.ask'), list=$('.list');
-list.innerHTML=skills.map(([n,w],i)=>`<li data-w="${w}">${n}${i<skills.length-1?',':''}</li>`).join('');
+const usedAt={s:'at Tamilnadu Model School',t:'at TVS Supply Chain Solutions',v:'on Visibility'};
+const story=(n,w)=>{const p=[...'stv'].filter(k=>w.includes(k)).map(k=>usedAt[k]);return p.length?`${n}: I ${w.includes('s')?'use':'used'} it ${p.length>2?p.slice(0,-1).join(', ')+' and '+p.at(-1):p.join(', and ')}.`:`${n}: part of my everyday setup.`};
+list.innerHTML=skills.map(([n,w],i)=>`<li class="${w[0]}" data-w="${w}"><button data-i="${i}">${n}</button></li>`).join('');
 ask.innerHTML=Object.entries(views).map(([k,[n]])=>`<button data-k="${k}">${n}</button>`).join('');
-const filter=k=>{let n=0;$$('button',ask).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
-  $$('li',list).forEach(l=>{const ok=l.dataset.w.includes(k);l.classList.toggle('off',!ok);n+=ok});$('#count').textContent=views[k][1](n)};
+const blocks=$$('li',list), shake=$('#shake'); let kind='', toys=null;
+const filter=k=>{kind=k;let n=0;$$('button',ask).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  blocks.forEach(l=>{const ok=l.dataset.w.includes(k);l.classList.toggle('off',!ok);n+=ok});$('#count').textContent=views[k][1](n);toys&&toys.sort(k)};
 ask.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)filter(b.dataset.k)}); filter('');
+
+/* the blocks are real buttons; Matter only decides where each one is */
+const toybox=()=>{
+  const {Engine,Bodies,Body,Composite,Sleeping}=Matter, engine=Engine.create({enableSleeping:true}); engine.gravity.y=1.25;
+  toolbox.classList.add('live'); let W=0,H=0,walls=[],seen=false,held=null,prev=performance.now(),bank=0;const u=16.6;
+  const bits=blocks.map(l=>({l,b:$('button',l),body:null,w:0,h:0,slot:null}));
+  const lay=()=>{
+    const w=toolbox.clientWidth,h=toolbox.clientHeight;if(!w||Math.abs(w-W)<2&&Math.abs(h-H)<2)return;W=w;H=h;Composite.clear(engine.world,false);
+    const o={isStatic:true,friction:.6};walls=[Bodies.rectangle(W/2,H+250,W+900,500,o),Bodies.rectangle(-200,H/2-900,400,H+2600,o),Bodies.rectangle(W+200,H/2-900,400,H+2600,o)];
+    bits.forEach((t,i)=>{t.w=t.b.offsetWidth;t.h=t.b.offsetHeight;t.slot=null;
+      t.body=Bodies.rectangle(clamp(Math.random()*W,t.w/2+4,W-t.w/2-4),-70-i*(F.phone?58:62),t.w,t.h,{chamfer:{radius:Math.min(12,t.h*.25)},restitution:.36,friction:.35,frictionAir:.012,density:.0012,angle:(Math.random()-.5)*.5,sleepThreshold:45});Body.setInertia(t.body,t.body.inertia*3)});
+    Composite.add(engine.world,[...walls,...bits.map(t=>t.body)]);if(kind)sort(kind);place()};
+  const place=()=>bits.forEach(t=>{const p=t.body.position;t.l.style.transform=`translate(${(p.x-t.w/2).toFixed(1)}px,${(p.y-t.h/2).toFixed(1)}px) rotate(${t.body.angle.toFixed(4)}rad)`});
+  const wakeAll=()=>bits.forEach(t=>Sleeping.set(t.body,false));
+  const free=t=>{if(!t.slot)return;t.slot=null;Body.setStatic(t.body,false);t.body.collisionFilter.mask=0xFFFFFFFF;Body.setVelocity(t.body,{x:(Math.random()-.5)*5,y:-2});Body.setAngularVelocity(t.body,(Math.random()-.5)*.12)};
+  /* matching blocks fly up and line up; the rest stay in the pile */
+  const sort=k=>{
+    wakeAll();const on=k?bits.filter(t=>t.l.dataset.w.includes(k)):[];bits.forEach(t=>{if(!on.includes(t))free(t)});
+    const gap=F.phone?7:14,rows=[[]];let x=0;on.forEach(t=>{if(x+t.w>W-gap*2&&rows.at(-1).length){rows.push([]);x=0}rows.at(-1).push(t);x+=t.w+gap});
+    let y=gap+4;rows.forEach(r=>{const w=r.reduce((s,t)=>s+t.w+gap,-gap);let X=(W-w)/2;r.forEach(t=>{t.slot={x:X+t.w/2,y:y+t.h/2};X+=t.w+gap;Body.setStatic(t.body,true);t.body.collisionFilter.mask=0;Body.setAngle(t.body,Math.atan2(Math.sin(t.body.angle),Math.cos(t.body.angle)))});if(r[0])y+=r[0].h+gap})};
+  const toss=(t,f=1)=>{if(t.slot)return;Sleeping.set(t.body,false);Body.setVelocity(t.body,{x:(Math.random()-.5)*12*f,y:-(9+Math.random()*7)*f});Body.setAngularVelocity(t.body,(Math.random()-.5)*.35*f)};
+  const step=now=>{
+    requestAnimationFrame(step);const dt=Math.min(now-prev,400);prev=now;if(!seen)return;
+    /* fixed steps only: uneven ones make a crowded box explode */
+    for(bank+=dt;bank>=u;bank-=u){
+      bits.forEach(t=>{if(t.slot){const p=t.body.position,k=1-Math.exp(-u/130);Body.setPosition(t.body,{x:p.x+(t.slot.x-p.x)*k,y:p.y+(t.slot.y-p.y)*k});Body.setAngle(t.body,t.body.angle*(1-k))}});
+      if(held){const t=held.t,p=t.body.position;Sleeping.set(t.body,false);Body.setVelocity(t.body,{x:clamp((held.x-p.x)*.32,-42,42),y:clamp((held.y-p.y)*.32,-42,42)});Body.setAngularVelocity(t.body,t.body.angularVelocity*.86)}
+      Engine.update(engine,u)}
+    if(!held)bits.forEach(t=>{const a=Math.atan2(Math.sin(t.body.angle),Math.cos(t.body.angle));if(!t.slot&&Math.abs(a)>1.75&&t.body.speed<.4&&t.body.position.y>0){Sleeping.set(t.body,false);Body.setVelocity(t.body,{x:(Math.random()-.5)*3,y:-7});Body.setAngularVelocity(t.body,-a*.075)}});
+    /* anything squeezed out is dropped back in */
+    bits.forEach(t=>{const p=t.body.position;if(p.y>H+60||p.x<-60||p.x>W+60){Body.setPosition(t.body,{x:W*(.25+Math.random()*.5),y:-80-bits.indexOf(t)*60});Body.setVelocity(t.body,{x:0,y:0})}});place()};
+  const at=e=>{const b=toolbox.getBoundingClientRect();return {x:e.clientX-b.left-toolbox.clientLeft,y:e.clientY-b.top-toolbox.clientTop}};
+  /* a mouse can carry blocks; on a touch screen a swipe still scrolls the page */
+  list.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||e.pointerType!=='mouse'||e.button)return;const t=bits[b.dataset.i],p=at(e);if(t.slot)return;held={t,x:p.x,y:p.y,sx:p.x,sy:p.y};e.preventDefault();b.focus({preventScroll:true})});
+  addEventListener('pointermove',e=>{if(held){const p=at(e);held.x=clamp(p.x,8,W-8);held.y=clamp(p.y,-40,H-8);held.far=Math.max(held.far||0,Math.hypot(p.x-held.sx,p.y-held.sy))}},{passive:true});
+  addEventListener('pointerup',()=>{if(held){const h=held;held=null;h.t.moved=h.far>8}});addEventListener('pointercancel',()=>held=null);
+  new ResizeObserver(lay).observe(toolbox);new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;prev=performance.now()},{rootMargin:'-12% 0px'}).observe(toolbox);
+  lay();requestAnimationFrame(step);
+  return {sort,hop:i=>{const t=bits[i];if(t.moved){t.moved=false;return false}toss(t,.8);return true},shake:()=>{if(kind)filter('');bits.forEach(t=>toss(t,1.5));calm||toolbox.animate([{transform:'none'},{transform:'translateX(-12px) rotate(-.7deg)'},{transform:'translateX(12px) rotate(.7deg)'},{transform:'translateX(-8px) rotate(-.4deg)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:480})}};
+};
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [n,w]=skills[b.dataset.i];if(toys&&!toys.hop(+b.dataset.i))return;const s=story(n,w);$('#count').textContent=s;if(mini&&meBox.style.visibility!=='hidden'){speak(s);mini.wave()}});
+if(window.Matter&&!calm)document.fonts.ready.then(()=>{toys=toybox();shake.onclick=()=>toys.shake()});else shake.hidden=true;
 
 /* ---------- contact ---------- */
 const hi=[['English','Hello','en'],['Tamil','வணக்கம்','ta'],['Hindi','नमस्ते','hi']], lang=$('.lang'), hello=$('#hello');
