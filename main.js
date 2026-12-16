@@ -12,7 +12,7 @@ if(window.Lenis&&!calm){lenis=new Lenis({lerp:.1,anchors:true});const tick=t=>{l
 const glide=y=>lenis?lenis.scrollTo(y):scrollTo({top:y,behavior:calm?'auto':'smooth'});
 
 /* ---------- opening ---------- */
-$('h1').innerHTML=[...'Gowtham G'].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+$('h1').innerHTML=[...'Gowtham G'].map((c,i)=>`<span aria-hidden="true" data-c="${c}" style="--i:${i}"></span>`).join('')+'<b class="real">Gowtham G</b>';
 const title=$('h1');
 const fitTitle=()=>{title.style.setProperty('--fit','100px');const w=$$('span',title).reduce((s,x)=>s+x.getBoundingClientRect().width,0);title.style.setProperty('--fit',(document.documentElement.clientWidth*.965/w*100).toFixed(1)+'px')};
 document.fonts.ready.then(fitTitle); addEventListener('resize',fitTitle);
@@ -26,7 +26,7 @@ const stops=[
  ['TVS','Java Developer Trainee','TVS Supply Chain Solutions','2024 to 2025',2024,['Developed and maintained web applications in Java SE and Java EE, with business logic and database integration.','Built REST APIs and microservices with Spring Boot and Spring MVC, using Spring Security for authentication and authorization.','Managed CRUD operations, optimised queries and migrated data in MySQL and PostgreSQL with Hibernate and JDBC.']],
  ['MCA','Master of Computer Applications','Erode Sengunthar Engineering College','2024 to 2026',2024],
  ['Intern','Intern, Administration and Quality Assurance','Tamilnadu Model School','February to June 2026',2026,['Verified student admission records and supporting documents for accuracy and completeness.','Helped the quality team keep documents and data up to standard.']],
- ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I develop, test, deploy and maintain the student admissions portal, from the interface to the database.','You can try a small version of it under Projects.']]];
+ ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I develop, test, deploy and maintain the student admissions portal, from the interface to the database.','Its API has 49 endpoints, and a test checks who may call each one.','You can try a small version of it under Projects.']]];
 $('.stops').innerHTML=stops.map(([s,t,o,d,y,li],i)=>`<article class="stop${i?'':' on'}"><h3>${t}</h3><p class="at">${o}</p><p>${d}</p>${li?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</article>`).join('');
 $('.halts').innerHTML=stops.map(([s],i)=>`<button data-i="${i}">${s}</button>`).join('');
 const year=$('.year'); year.innerHTML=[...'2020'].map(()=>`<span><b>${[...'0123456789'].map(d=>`<i>${d}</i>`).join('')}</b></span>`).join('');
@@ -35,6 +35,9 @@ const halts=$$('.halts button'), told=$$('.stop'); let stop=-1, rail=null;
 
 /* ---------- one scroll reader drives everything ---------- */
 const S=Object.fromEntries(['top','say','work','journey','stack','project','skills','contact'].map(id=>[id,$('#'+id)]));
+const floorBox=$('.floors');floorBox.innerHTML=['Interface','API','Security','Data access','Database'].map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');const levels=$$('button',floorBox);
+const toFloor=i=>glide(top0(S.stack)+(S.stack.offsetHeight-innerHeight)*(i+1.5)/6);
+floorBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b)toFloor(+b.dataset.i)});
 let tower=null;const caps=$$('.cap'), links=$$('nav div a'), parts=links.map(l=>$(l.hash));
 let spin=-42, tilt=57, at=0; const page=document.documentElement;
 const read=()=>{
@@ -51,7 +54,7 @@ const read=()=>{
   /* the page colour behind the tiles: blue, then white for the bridge, yellow for the layers, blue again */
   page.style.background=top(S.contact)<h?'var(--blue)':top(S.stack)<h?'var(--sun)':`color-mix(in srgb,#fff ${Math.round(b*100)}%,var(--blue))`;
   const T=clamp(-top(S.stack)/(S.stack.offsetHeight-h))*6, step=Math.min(5,Math.floor(T));
-  if(step!==at){caps[at].classList.remove('on');caps[step].classList.add('on');at=step}
+  if(step!==at){caps[at].classList.remove('on');caps[step].classList.add('on');at=step;levels.forEach((b,i)=>i===step-1?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'))}
   tower&&tower.set(step);F.explode=ease(clamp(T/.9)); F.active=step-1; F.rz=spin+T*6; F.rx=tilt;
 
   let here=-1; parts.forEach((p,i)=>{if(top(p)<h*.4)here=i}); links.forEach((l,i)=>l.classList.toggle('on',i===here));
@@ -113,8 +116,9 @@ send.onclick=async()=>{
 /* ---------- project titles ---------- */
 const hop=(s,h=.16)=>{if(calm||s.busy)return;s.busy=1;s.animate([{transform:'none'},{transform:'scale(1.12,.82)',offset:.18},{transform:`translateY(${-h}em) rotate(${(Math.random()*14-7).toFixed(1)}deg) scale(.96,1.08)`,offset:.5},{transform:'scale(1.06,.92)',offset:.82},{transform:'none'}],{duration:620,easing:'ease-out'}).onfinish=()=>s.busy=0};
 $$('.hops').forEach(h=>{const w=h.dataset.word,eyes=h.classList.contains('eyes');h.setAttribute('aria-label',w);
-  h.innerHTML=[...w].map(c=>`<span aria-hidden="true">${eyes&&c==='i'?'\u0131<i class="eye"></i>':c}</span>`).join('');
-  h.addEventListener('pointerover',e=>{const s=e.target.closest('.hops>span');s&&hop(s)});h.addEventListener('click',()=>$$(':scope>span',h).forEach((s,i)=>setTimeout(()=>hop(s,.22),i*45)))});
+  /* the moving letters are drawn by CSS; the real word lies over them, so it can be selected, copied and found */
+  h.innerHTML=[...w].map(c=>`<span aria-hidden="true" data-c="${eyes&&c==='i'?'\u0131':c}">${eyes&&c==='i'?'<i class="eye"></i>':''}</span>`).join('')+`<b class="real">${w}</b>`;
+  let over=null;h.addEventListener('pointermove',e=>{if(e.buttons)return;const s=$$(':scope>span',h).find(x=>{const r=x.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<r.right});if(s&&s!==over)hop(s);over=s});h.addEventListener('pointerleave',()=>over=null);h.addEventListener('click',()=>String(getSelection())||$$(':scope>span',h).forEach((s,i)=>setTimeout(()=>hop(s,.22),i*45)))});
 const eyes=$$('.eye'), eyeWord=$('.eyes');
 addEventListener('pointermove',e=>{const b=eyeWord.getBoundingClientRect();if(b.bottom<-200||b.top>innerHeight+200)return;eyes.forEach(x=>{const r=x.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,l=Math.hypot(dx,dy)||1,k=Math.min(1,l/90)*.042;x.style.setProperty('--ex',(dx/l*k).toFixed(3)+'em');x.style.setProperty('--ey',(dy/l*k).toFixed(3)+'em')})},{passive:true});
 if(!calm)setInterval(()=>{eyeWord.classList.add('blink');setTimeout(()=>eyeWord.classList.remove('blink'),130)},4200);
@@ -132,11 +136,11 @@ const art3={
 /* name, drawing, where it leads, place on a wide screen, place on a phone, tilt, what he says */
 const sheet=[
  ['Train ride','train',()=>S.journey,'5%','13%','79%','9.5%',-9,'All aboard! My work and study, by train.'],
- ['Tower','tower',()=>S.stack,'21%','20%','80%','49%',7,'Five floors, and one very strict guard.'],
+ ['Tower','tower',()=>S.stack,'21%','20%','80%','min(47%,100% - 400px)',7,'Five floors, and one very strict guard.'],
  ['Toolbox','box',()=>S.skills,'18.5%','42%','2%','51%',-5,'Everything in there, you can throw.'],
- ['Classroom','hall',()=>office,'67%','14%','24%','62%',8,'Help Meena, Arun and Kavya get a seat.'],
- ['Warehouse','depot',()=>planBox,'82%','21%','76%','68%',-7,'Pick an order and I’ll deliver it.'],
- ['Postcard','card',()=>S.contact,'60.5%','58%','51%','70%',6,'Write to me. I do read them.']];
+ ['Classroom','hall',()=>office,'67%','14%','26%','min(60%,100% - 318px)',8,'Help Meena, Arun and Kavya get a seat.'],
+ ['Warehouse','depot',()=>planBox,'82%','21%','77%','min(61%,100% - 300px)',-7,'Pick an order and I’ll deliver it.'],
+ ['Postcard','card',()=>S.contact,'60.5%','58%','51%','min(62%,100% - 302px)',6,'Write to me. I do read them.']];
 const pad=$('.stickers'), tidy=$('#tidy'); let eyesMode='',eyesTill=0; const look=(m,ms=1400)=>{eyesMode=m;eyesTill=performance.now()+ms};
 pad.innerHTML=sheet.map(([n,k,,x,y,px,py],i)=>`<button class="stick" style="--i:${i};--x:${x};--y:${y};--px:${px};--py:${py}"><span><i><svg viewBox="0 0 120 94" aria-hidden="true">${art3[k]}</svg><b>${n}</b></i></span></button>`).join('');
 const sticks=$$('.stick',pad).map((el,i)=>{
@@ -284,7 +288,7 @@ const where=()=>{
     else g={key:'projfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
   else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g=tower?{key:'tower',hide:'tower',x:w*(ph?.8:.82),y:h*.6,outfit:'suit'}:{key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}
   else if(top(S.journey)<h*.45)g={key:'train',hide:'train',x:w*.72,y:h*.62,outfit:'shirt'};
-  else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'Got your ticket? The train leaves from here.'};
+  else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.08,ph?.8:.4,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'Got your ticket? The train leaves from here.'};
   else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
   else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Move a sticker, or scroll and I’ll walk you through.'}}
   if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office'; if(tower)tower.me=g.hide==='tower';
@@ -304,7 +308,7 @@ F.ready.then(()=>import('./mini.js')).then(M=>{
   try{hall=M.classroom($('#hall'),nameTags);hall.fill(others,pupils);hall.onpick=i=>{who=i;showPupil()};hall.recount=showPupil;$('.room').classList.add('live');showPupil()}catch(e){hall=null;console.error(e)}
   try{tower=M.tower($('#tower'));tags.forEach(t=>t.remove());stage.classList.add('live');sneak.hidden=false;
     $('.cap p').textContent='Keep scrolling and I’ll ride the lift down, floor by floor. Choose a floor to jump to it.';
-    tower.onpick=i=>glide(top0(S.stack)+(S.stack.offsetHeight-innerHeight)*(i+1.5)/6);read()}catch(e){tower=null;console.error(e)}
+    tower.onpick=toFloor;read()}catch(e){tower=null;console.error(e)}
   depot=M.warehouse($('#depot'),pins);depot.onpick=toggle;depot.stock(stock);paint();
   setTimeout(()=>meet(M),calm?0:1500);
 }).catch(e=>{console.error(e);floor.classList.add('plain')});
@@ -313,8 +317,14 @@ F.ready.then(()=>import('./mini.js')).then(M=>{
 const skills=[['Java','ltv'],['JavaScript','ls'],['SQL','ls'],['HTML','ls'],['CSS','ls'],['Spring Boot','ft'],['Spring MVC','ft'],['Spring Security','ft'],['React','fs'],['Node.js','fs'],['Express','fs'],['Hono','fs'],['MySQL','dtv'],['PostgreSQL','dts'],['Hibernate','dt'],['JDBC','dt'],['Drizzle ORM','ds'],['AWS Lambda','ds'],['Git','ds'],['Windows','o'],['Linux','o']];
 const views={'':['All skills',n=>`${n} skills.`],l:['Languages',n=>`${n} languages.`],f:['Frameworks',n=>`${n} frameworks and libraries.`],d:['Tools, cloud and databases',n=>`${n} tools, cloud services and databases.`],o:['Operating systems',n=>`${n} operating systems.`],s:['Used at the school',n=>`${n} of these are part of my work at Tamilnadu Model School.`],t:['Used at TVS',n=>`${n} of these were part of my work at TVS Supply Chain Solutions.`],v:['Used on Visibility',n=>`${n} of these were part of my work on Visibility.`]};
 const ask=$('.ask'), list=$('.list');
-const usedAt={s:'at Tamilnadu Model School',t:'at TVS Supply Chain Solutions',v:'on Visibility'};
-const story=(n,w)=>{const p=[...'stv'].filter(k=>w.includes(k)).map(k=>usedAt[k]);return p.length?`${n}: I ${w.includes('s')?'use':'used'} it ${p.length>2?p.slice(0,-1).join(', ')+' and '+p.at(-1):p.join(', and ')}.`:`${n}: part of my everyday setup.`};
+/* what each one was for */
+const jobs={'Java':'Web applications at TVS, and the back end of Visibility.','JavaScript':'Both ends of the school’s admissions portal.','SQL':'The queries behind the admissions portal.','HTML':'The screens of the admissions portal.','CSS':'The screens of the admissions portal.','Spring Boot':'REST APIs and microservices at TVS.','Spring MVC':'REST APIs and web applications at TVS.','Spring Security':'Sign-in and permissions at TVS.','React':'Every screen of the admissions portal.','Node.js':'Runs the admissions portal’s API.','Express':'The first version of the admissions portal’s API.','Hono':'The admissions portal’s API, in the version for AWS Lambda.','MySQL':'Query tuning and migration at TVS, and the orders on Visibility.','PostgreSQL':'The admissions portal’s database, and data migration at TVS.','Hibernate':'Turned Java objects into rows at TVS.','JDBC':'Database access for Java at TVS.','Drizzle ORM':'Tables and queries for the admissions portal.','AWS Lambda':'Runs a version of the admissions portal’s API.','Git':'Version control for the admissions portal and this website.'};
+const card0=document.createElement('p');card0.className='tip';card0.setAttribute('aria-hidden','true');toolbox.append(card0);let tipOn=null,tipEnd=0;
+const tipAt=()=>{if(!tipOn)return;if(performance.now()>tipEnd){card0.classList.remove('on');tipOn=null;return}
+  const b=toolbox.getBoundingClientRect(),r=tipOn.getBoundingClientRect(),W=toolbox.clientWidth,x=clamp(r.left-b.left+r.width/2-card0.offsetWidth/2,8,Math.max(8,W-card0.offsetWidth-8)),y0=r.top-b.top-card0.offsetHeight-22;
+  card0.style.transform=`translate(${x.toFixed(1)}px,${(y0<8?Math.max(8,r.bottom-b.top+4):y0).toFixed(1)}px)`;requestAnimationFrame(tipAt)};
+const tip=(b,n)=>{const idle=!tipOn;card0.innerHTML=`<b>${n}</b>${jobs[n]||'Part of my everyday setup.'}`;tipOn=b;tipEnd=performance.now()+6000;card0.classList.add('on');if(idle)tipAt()};
+const story=n=>jobs[n]?`${n}: ${jobs[n]}`:`${n}: part of my everyday setup.`;
 list.innerHTML=skills.map(([n,w],i)=>`<li class="${w[0]}" data-w="${w}"><button data-i="${i}">${n}</button></li>`).join('');
 ask.innerHTML=Object.entries(views).map(([k,[n]])=>`<button data-k="${k}">${n}</button>`).join('');
 const blocks=$$('li',list), shake=$('#shake'); let kind='', toys=null;
@@ -361,7 +371,7 @@ const toybox=()=>{
   lay();requestAnimationFrame(step);
   return {sort,hop:i=>{const t=bits[i];if(t.moved){t.moved=false;return false}toss(t,.8);return true},shake:()=>{if(kind)filter('');bits.forEach(t=>toss(t,1.5));calm||toolbox.animate([{transform:'none'},{transform:'translateX(-12px) rotate(-.7deg)'},{transform:'translateX(12px) rotate(.7deg)'},{transform:'translateX(-8px) rotate(-.4deg)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:480})}};
 };
-list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [n,w]=skills[b.dataset.i];if(toys&&!toys.hop(+b.dataset.i))return;const s=story(n,w);$('#count').textContent=s;if(mini&&meBox.style.visibility!=='hidden'){speak(s);mini.wave()}});
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [n,w]=skills[b.dataset.i];if(toys&&!toys.hop(+b.dataset.i))return;$('#count').textContent=story(n);tip(b,n);if(mini&&meBox.style.visibility!=='hidden')mini.wave()});
 if(window.Matter&&!calm)document.fonts.ready.then(()=>{toys=toybox();shake.onclick=()=>toys.shake()});else shake.hidden=true;
 
 /* ---------- contact ---------- */
@@ -409,16 +419,29 @@ const flight=()=>new Promise(done=>{
     document.body.append(svg,plane);const t=2700;$('mask path',svg).animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:t,fill:'forwards',easing:'ease-in-out'});
     setTimeout(()=>F.poke&&F.poke(w*.72,h*.3),t*.5);
     plane.animate(keys,{duration:t,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{plane.remove();svg.animate([{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>svg.remove();done()}}});
+/* the letter goes straight to my inbox; if the service can't take it, the old way still works: a draft in the visitor's email app */
+const reply=$('#reply');
+const post=async()=>{const stop=new AbortController(),t=setTimeout(()=>stop.abort(),12000);
+  try{const r=await fetch(`https://formsubmit.co/ajax/${MAIL}`,{method:'POST',signal:stop.signal,headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({name:sender.value.trim()||'A visitor',email:reply.value.trim(),message:note.value.trim(),_subject:stampsOf[stampKind][1],_honey:$('#trap').value,_template:'box',_captcha:'false'})});
+    const j=await r.json();return r.ok&&String(j.success)==='true'}catch{return false}finally{clearTimeout(t)}};
+const ask4=(el,t)=>{after.textContent=t;el.setAttribute('aria-invalid','true');el.focus()};
+for(const el of [note,reply])el.addEventListener('input',()=>el.removeAttribute('aria-invalid'));
 flyBtn.onclick=async()=>{
-  const url=draft();flyBtn.disabled=true;if(mini)mini.wave();
+  if(!note.value.trim())return ask4(note,'Write a line or two on the postcard first.');
+  if(!reply.value.trim()||!reply.checkValidity())return ask4(reply,'Add your email address, so I can write back.');
+  const url=draft();flyBtn.disabled=true;flyBtn.textContent='Sending';after.textContent='Your postcard is on its way.';if(mini)mini.wave();
   /* a paused tab must not hold the letter back */
-  if(!calm)await Promise.race([flight(),wait(4600)]);$$('.plane,.trail').forEach(x=>x.remove());
-  const a=document.createElement('a');a.href=url;document.body.append(a);a.click();a.remove();
-  after.textContent=`Your draft should be open in your email app, ready to send. If nothing opened, write to ${MAIL}.`;
+  const [sent]=await Promise.all([post(),calm?0:Promise.race([flight(),wait(4600)])]);$$('.plane,.trail').forEach(x=>x.remove());
+  if(sent){note.value='';after.textContent='Postcard sent! I’ll reply to your email address.';flyBtn.textContent='Send another'}
+  else{const a=document.createElement('a');a.href=url;document.body.append(a);a.click();a.remove();flyBtn.textContent='Send the postcard';
+    after.textContent=`It couldn’t be sent from here, so I’ve opened it as a draft in your email app. If nothing opened, write to ${MAIL}.`}
   if(!calm){card.getAnimations().forEach(a=>a.cancel());card.animate([{transform:'translateY(60px) rotate(5deg)',opacity:0},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.34,1.56,.64,1)'})}
-  flyBtn.disabled=false;if(mini&&meBox.style.visibility!=='hidden'){speak('I’ll be glad to read it!');mini.wave()}
+  flyBtn.disabled=false;if(sent&&mini&&meBox.style.visibility!=='hidden'){speak('Got it. Thank you!');mini.wave()}
 };
 $('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy email',2200)};
+/* the short version, for anyone in a hurry */
+{const d=$('#brief');$('#quick').onclick=()=>{d.showModal();lenis&&lenis.stop()};d.addEventListener('close',()=>lenis&&lenis.start());
+ d.addEventListener('click',e=>{if(e.target===d)return d.close();const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();e.stopPropagation();d.close();setTimeout(()=>glide(top0($(a.hash))),60)}})}
 $('#up').onclick=()=>lenis?lenis.scrollTo(0,{duration:3.2}):scrollTo({top:0,behavior:calm?'auto':'smooth'});
 /* a click on the portrait scatters its tiles */
 for(const s of [S.top,S.contact])s.addEventListener('pointerdown',e=>{if(!e.target.closest('h1,button,a,input,textarea,label,.card')&&F.poke)F.poke(e.clientX,e.clientY)});

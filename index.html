@@ -6,6 +6,18 @@
 <title>Gowtham G, full stack developer</title>
 <meta name="claude:search" content="Personal portfolio website of Gowtham G, a full stack software developer. One WebGL field of tiles forms a studio portrait, breaks apart on scroll, rebuilds as a bridge portrait, becomes a 3D stack of software layers, then returns as the portrait. An admissions demo moves made-up students from waiting list to seat. A miniature Gowtham walks the whole page with the visitor. A miniature model railway rides through the work history, and a miniature 3D warehouse picks and ships an order. Bright cobalt blue, white and yellow with big friendly rounded type.">
 <meta name="description" content="Gowtham G is a full stack software developer in Tamil Nadu working with Java, Spring Boot, React, MySQL and PostgreSQL.">
+<link rel="canonical" href="https://gowtham-portfolio-s8oe.onrender.com/">
+<meta name="theme-color" content="#2746f0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gowtham G">
+<meta property="og:title" content="Gowtham G, full stack developer">
+<meta property="og:description" content="Ride through my work by model train, run a small admissions portal and dispatch an order from a tiny warehouse.">
+<meta property="og:url" content="https://gowtham-portfolio-s8oe.onrender.com/">
+<meta property="og:image" content="https://gowtham-portfolio-s8oe.onrender.com/images/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gowtham G in sunglasses and a dark suit on bright blue, beside his name and the words full stack software developer">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232746f0'/%3E%3Ctext x='16' y='24' font-family='Gabarito,Arial,sans-serif' font-weight='900' font-size='23' text-anchor='middle' fill='%23ffc933'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="image" href="images/studio.jpg">
 <link rel="preload" as="image" href="images/bridge.jpg">
@@ -16,7 +28,7 @@
 </head>
 <body>
 <canvas id="field" role="img" aria-label="Portraits of Gowtham, in a dark suit and on an old iron railway bridge, drawn from thousands of small tiles"></canvas>
-<nav aria-label="Sections"><a href="#top">Gowtham G</a><div><a href="#work">Work</a><a href="#stack">Approach</a><a href="#project">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></nav>
+<nav aria-label="Sections"><a href="#top" aria-label="Gowtham G, back to the top"><span class="full">Gowtham G</span><span class="mono" aria-hidden="true">G</span></a><div><a href="#work">Work</a><a href="#stack">Approach</a><a href="#project">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></nav>
 
 <div id="me"><canvas aria-hidden="true"></canvas><p aria-hidden="true"></p><button aria-label="Wave to the miniature Gowtham"></button></div>
 
@@ -25,6 +37,7 @@
   <p class="role">Full stack software developer</p>
   <p class="now">Program Associate at Tamilnadu Model School</p>
   <a class="cv" href="Gowtham_G_Resume.pdf" download>Download resume</a>
+  <button class="cv quick" id="quick">Quick look</button>
   <canvas id="shades" aria-hidden="true"></canvas>
   <h1 aria-label="Gowtham G"></h1>
   <div class="stickers" role="group" aria-label="Stickers of each part of this site"></div>
@@ -59,6 +72,7 @@
       <div class="cap"><h2>Data access</h2><p>The translators. Hibernate and JDBC turn Java objects into rows and back again.</p></div>
       <div class="cap"><h2>Database</h2><p>The archive in the basement. In MySQL and PostgreSQL I write the queries, tune them, and migrate the data.</p></div>
     </div>
+    <div class="floors" role="group" aria-label="Go to a floor"></div>
     <div class="send"><button class="btn" id="send">Send a request</button><button class="btn sly" id="sneak" hidden>Try to sneak in</button><span id="log" role="status"></span></div>
     <div class="scene" aria-hidden="true"><canvas id="tower"></canvas></div>
   </div>
@@ -85,6 +99,15 @@
     <div><h3>Careful with access</h3><p>Token-based sign-in, hashed passwords, rate limiting and automatic sign-out when someone walks away.</p></div>
     <div><h3>Reported and tested</h3><p>Dashboards, document checks, logs and Excel reports, with automated tests and an API version on AWS Lambda.</p></div>
   </div>
+  <details class="built"><summary>How it’s built</summary>
+    <ol class="layers">
+      <li><h3>Screens</h3><p>React. Each role opens the same portal and sees only its own menus.</p></li>
+      <li><h3>API</h3><p>Node.js, first with Express and now with Hono. It has 49 endpoints, and an automated test checks who may call each one.</p></li>
+      <li><h3>Data</h3><p>PostgreSQL, with the tables and queries written in Drizzle ORM.</p></li>
+      <li><h3>Running it</h3><p>The Hono version is packaged as one AWS Lambda function. Twenty test files cover sign-in, access, the seat workflow and Excel files.</p></li>
+    </ol>
+    <p class="aside">This is an internal school system, so there is no public demo. The classroom above shows the real workflow with made-up students.</p>
+  </details>
 </div>
 <div class="wrap">
   <h2 class="big hops eyes" data-word="Visibility">Visibility</h2>
@@ -105,6 +128,23 @@
     <div><h3>Joined to inventory</h3><p>Orders had to work smoothly with the inventory and order management processes around them.</p></div>
     <div><h3>MySQL underneath</h3><p>I optimised queries so order data could be stored and retrieved efficiently.</p></div>
   </div>
+  <details class="built"><summary>How it’s built</summary>
+    <ol class="layers">
+      <li><h3>Sales Order module</h3><p>Java. It takes an order and schedules when its products are picked and delivered.</p></li>
+      <li><h3>Inventory</h3><p>Orders pass through the same stock and order management steps as the rest of the system.</p></li>
+      <li><h3>Data</h3><p>MySQL, with queries tuned for storing and reading orders.</p></li>
+    </ol>
+    <p class="aside">There is no public demo or code for this one. The warehouse above shows the job in miniature.</p>
+  </details>
+</div>
+<div class="wrap builds">
+  <h2>More builds</h2>
+  <div class="shelf">
+    <article class="sheetline"><div class="pic" aria-hidden="true"><svg viewBox="0 0 320 170"><g transform="rotate(-5 100 90)"><path d="M30 22h130v130H30z" fill="#fff"/><path d="M30 22h130v22H30z" fill="#35a268"/><path d="M30 66h130M30 88h130M30 110h130M30 132h130M73 44v108M117 44v108" stroke="#b9c9ee" stroke-width="3"/><path d="M80 72h30v10H80zM36 94h30v10H36zM124 116h30v10h-30z" fill="#9db4f5"/></g><path d="M166 84h34m-13-12 14 12-14 12" fill="none" stroke="#0e1a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(4 255 88)"><path d="M208 18h92v134h-92z" fill="#fff"/><path d="M208 18h92v30h-92z" fill="#0e1a4a"/><path d="M218 30h44" stroke="#ffc933" stroke-width="7"/><path d="M220 106h14v34h-14z" fill="#2746f0"/><path d="M241 84h14v56h-14z" fill="#ff6b4a"/><path d="M262 94h14v46h-14z" fill="#ffc933"/><path d="M283 68h8v72h-8z" fill="#35a268"/><path d="M218 60h50" stroke="#b9c9ee" stroke-width="5"/></g></svg></div>
+      <h3>Sheetline</h3><p>Give it a spreadsheet, choose how to group it, and download a finished report as Excel or PDF. The Excel totals are live formulas, so they follow your edits.</p><p class="with">React, Tailwind, Python, Flask and pandas</p><a class="btn" href="https://github.com/wd2324109-cmyk/Sheet-Report-Generator">See the code<span class="sr"> for Sheetline</span></a></article>
+    <article class="thissite"><div class="pic" aria-hidden="true"><svg viewBox="0 0 320 170"><path d="M28 18h264v134H28z" fill="#fff"/><path d="M28 18h264v22H28z" fill="#0e1a4a"/><g fill="#ffc933"><circle cx="42" cy="29" r="4"/><circle cx="55" cy="29" r="4"/><circle cx="68" cy="29" r="4"/></g><path d="M28 124h264v6H28z" fill="#0e1a4a"/><g transform="translate(60 50)"><path d="M14 62V30q0-6 6-6h30v-8h14v8h22V12h26v50z" fill="#ff6b4a"/><path d="M14 40h74v7H14z" fill="#ffc933"/><path d="M8 62h108v7H8z" fill="#0e1a4a"/><path d="M90 20h16v16H90z" fill="#dce8ff"/><g fill="#2746f0" stroke="#0e1a4a" stroke-width="4"><circle cx="30" cy="66" r="8"/><circle cx="58" cy="66" r="8"/><circle cx="92" cy="66" r="8"/></g></g><g fill="#2746f0"><path d="M196 96h12v12h-12zM212 80h12v12h-12zM212 96h12v12h-12zM228 64h12v12h-12zM228 96h12v12h-12zM244 80h12v12h-12z"/></g><path d="M228 80h12v12h-12zM244 96h12v12h-12z" fill="#ffc933"/></svg></div>
+      <h3>This website</h3><p>The portrait is thousands of tiles drawn by the graphics card, and the train, school and warehouse are small 3D models made in code.</p><p class="with">JavaScript, WebGL, three.js and Matter.js</p><a class="btn" href="https://github.com/wd2324109-cmyk/gowtham-portfolio">See the code<span class="sr"> for this website</span></a></article>
+  </div>
 </div></section>
 
 <section id="skills"><div class="wrap">
@@ -123,7 +163,9 @@
       <div class="words">
         <label for="note">Write me a postcard</label>
         <textarea id="note" rows="3" maxlength="900"></textarea>
-        <label class="from" for="sender">From <input id="sender" autocomplete="name" maxlength="60" placeholder="your name"></label>
+        <label class="from" for="sender">From <input id="sender" name="name" autocomplete="name" maxlength="60" placeholder="your name"></label>
+        <label class="from" for="reply">Reply to <input id="reply" name="email" type="email" autocomplete="email" maxlength="120" placeholder="your email"></label>
+        <input class="trap" id="trap" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
       </div>
       <div class="side">
         <div class="spot" aria-hidden="true"><div class="stamp"></div><svg class="mark" viewBox="0 0 120 60"><g fill="none" stroke="#0e1a4a" stroke-width="2.5"><circle cx="32" cy="30" r="25"/><circle cx="32" cy="30" r="18"/><path d="M60 16q10-7 20 0t20 0 18-2M60 26q10-7 20 0t20 0 18-2M60 36q10-7 20 0t20 0 18-2M60 46q10-7 20 0t20 0 18-2"/></g><text x="32" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0e1a4a">ERODE</text></svg></div>
@@ -131,11 +173,24 @@
       </div>
       <fieldset class="stamps"><legend>Choose a stamp</legend></fieldset>
     </form>
-    <div class="mail"><button class="btn" id="fly">Send the postcard</button><button class="btn ghost" id="copy">Copy email</button><a class="btn ghost" href="Gowtham_G_Resume.pdf" download>My resume</a></div>
-    <p class="after" role="status">This opens as a draft in your email app, to <a href="mailto:wd2324109@gmail.com">wd2324109@gmail.com</a>.</p>
+    <div class="mail"><button class="btn" id="fly">Send the postcard</button><button class="btn ghost" id="copy">Copy email</button><a class="btn ghost" href="Gowtham_G_Resume.pdf" download>My resume</a><a class="btn ghost" href="https://github.com/wd2324109-cmyk">GitHub</a></div>
+    <p class="after" role="status">It goes to <a href="mailto:wd2324109@gmail.com">wd2324109@gmail.com</a>, delivered by FormSubmit.</p>
     <div class="close"><p class="clock"><i aria-hidden="true"></i><span></span></p><button id="up">Back to the top</button></div>
   </div>
 </footer>
+
+<dialog id="brief" aria-labelledby="brief-title" data-lenis-prevent>
+  <form method="dialog"><button aria-label="Close">Close</button></form>
+  <h2 id="brief-title">The quick look</h2>
+  <p>Gowtham G, full stack software developer in Erode, Tamil Nadu.</p>
+  <dl>
+    <div><dt>Now</dt><dd><b>Program Associate, Tamilnadu Model School.</b> I build, test, deploy and maintain the student admissions portal, from the interface to the database. Its API has 49 endpoints, and a test checks who may call each one.</dd></div>
+    <div><dt>Before</dt><dd><b>Java Developer Trainee, TVS Supply Chain Solutions.</b> REST APIs and microservices with Spring Boot, secured with Spring Security, on MySQL and PostgreSQL.</dd></div>
+    <div><dt>Study</dt><dd><b>Master of Computer Applications,</b> Erode Sengunthar Engineering College, after a B.Sc. in Computer Systems and Design at Kongu Engineering College.</dd></div>
+    <div><dt>Tools</dt><dd>Java, Spring Boot, JavaScript, React, Node.js, Hono, PostgreSQL, MySQL, Drizzle ORM and AWS Lambda.</dd></div>
+  </dl>
+  <div class="go"><a class="btn" href="Gowtham_G_Resume.pdf" download>Download resume</a><a class="btn ghost" href="#project">See the projects</a><a class="btn ghost" href="#contact">Write to me</a><a class="btn ghost" href="https://github.com/wd2324109-cmyk">GitHub</a></div>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>

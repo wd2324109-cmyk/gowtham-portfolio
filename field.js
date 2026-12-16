@@ -55,7 +55,7 @@ void main(){
     pos=mix(pos,to+w*3.,form);
   }
   pos+=w*mix(loose,max(4.*mid*(1.-mid)*.8*(1.-form),1.-intro),db)*vec2(res.x*.2,res.y*.24)*(.35+r.z);
-  pos+=w*(1.-hold)*(1.-hold)*110.*(.3+r.y)*(1.-form);
+  pos+=w*(1.-hold)*(1.-hold)*min(110.,res.x*.075)*(.3+r.y)*(1.-form);
   hold=mix(hold,.12+.75*face,form);vDb=form;vR=r.x;
   vec2 d=pos-m;float near=exp(-dot(d,d)/9000.);
   pos+=(d/(length(d)+1.))*near*push*(.4+r.y)*38.;
@@ -128,10 +128,13 @@ const start=async()=>{
     W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2,Math.max(1,Math.sqrt(4.2e6/(W*H))));canvas.width=W*dpr;canvas.height=H*dpr;gl.viewport(0,0,canvas.width,canvas.height);
     const phone=W<=760, side=Math.max(H*1.08,W*(phone?1:.66));
     const bw=phone?Math.max(W,H*.634):Math.max(W*.5,H*.634), bh=bw/.634;
+    /* between phone and desktop: keep the head below the menu, and the bridge clear of the text */
+    const menu=document.querySelector('nav div').getBoundingClientRect(),headY=!phone&&W*.5+side*.11>menu.left-12?Math.max(H*.03,menu.bottom+12-side*.016):H*.03;
+    const bx=phone?W*.5-bw*.5:W<1180?Math.min(0,W*.45-bw):0;
     const cs=phone?side:Math.min(Math.max(H*1.02,W*.6),W*.64), foot=(H*.05+cs)/H;
     scenes=[
-      {k:0,r:[W*.5-side*.455,phone?H*.065:H*.03,side,side],e:[0,0],dim:1,s:phone?[.6,.8]:[.64,.88]},
-      {k:1,r:[phone?W*.5-bw*.5:0,phone?-(bh-H)*.35:-(bh-H)*.32,bw,bh],e:phone?[0,0]:[0,1],dim:1,s:phone?[.3,.58]:[2,3]},
+      {k:0,r:[W*.5-side*.455,phone?H*.065:headY,side,side],e:[0,0],dim:1,s:phone?[.6,.8]:[.64,.88]},
+      {k:1,r:[bx,phone?-(bh-H)*.35:-(bh-H)*.32,bw,bh],e:phone?[0,0]:[0,1],dim:1,s:phone?[.3,.58]:[2,3]},
       {k:2,r:[0,0,1,1],e:[0,0],dim:1,s:[2,3]},
       {k:0,r:[phone?W*.5-cs*.455:W-cs*.94,phone?H*.06:H*.05,cs,cs],e:[0,0],dim:1,s:phone?[.36,.6]:[Math.min(.8,foot-.26),Math.min(1.05,foot-.03)]}];
     api.face=scenes[0].r;
