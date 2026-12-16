@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gowtham G, full stack developer</title>
+<meta name="claude:search" content="Personal portfolio website of Gowtham G, a full stack software developer. One WebGL field of tiles forms a studio portrait, breaks apart on scroll, rebuilds as a bridge portrait, becomes a 3D stack of software layers, then returns as the portrait. A miniature Gowtham walks the whole page with the visitor. A miniature model railway rides through the work history, and a miniature 3D warehouse picks and ships an order. Bright cobalt blue, white and yellow with big friendly rounded type.">
+<meta name="description" content="Gowtham G is a full stack software developer in Tamil Nadu working with Java, Spring Boot, React, MySQL and PostgreSQL.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232746f0'/%3E%3Ctext x='16' y='24' font-family='Gabarito,Arial,sans-serif' font-weight='900' font-size='23' text-anchor='middle' fill='%23ffc933'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="images/studio.jpg">
+<link rel="preload" as="image" href="images/bridge.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Baloo+Thambi+2:wght@800&family=Figtree:wght@400..700&family=Gabarito:wght@600..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="field" role="img" aria-label="Portraits of Gowtham, in a dark suit and on an old iron railway bridge, drawn from thousands of small tiles"></canvas>
+<nav aria-label="Sections"><a href="#top">Gowtham G</a><div><a href="#work">Work</a><a href="#stack">Approach</a><a href="#project">Project</a><a href="#skills">Skills</a><a href="#contact">Contact</a></div></nav>
+
+<div id="me"><canvas aria-hidden="true"></canvas><p aria-hidden="true"></p><button aria-label="Wave to the miniature Gowtham"></button></div>
+
+<main>
+<section id="top" aria-label="Introduction">
+  <p class="role">Full stack software developer</p>
+  <p class="now">Program Associate at Tamilnadu Model School</p>
+  <h1 aria-label="Gowtham G"></h1>
+</section>
+
+<section id="say" aria-label="What I do"><p>I build web applications from the screen you touch down to the row in the database.</p></section>
+
+<section id="work">
+  <div class="roles"><h2>Work and study</h2><p>Two colleges, a supply chain company and a school, from 2020 to now. Scroll on to ride the line through them.</p></div>
+</section>
+
+<section id="journey" aria-label="Work and study, stop by stop">
+  <div class="ride">
+    <div class="view"><canvas id="rail" role="img" aria-label="Model railway passing two colleges, a warehouse, an iron bridge and a school"></canvas></div>
+    <div class="soft" aria-hidden="true"></div>
+    <div class="told"><div class="year" aria-hidden="true"></div><div class="stops"></div></div>
+    <div class="halts" role="group" aria-label="Go to a stop"></div>
+  </div>
+</section>
+
+<section id="stack">
+  <div class="stage">
+    <div class="caps">
+      <div class="cap on"><h2>Every layer of it</h2><p>Keep scrolling to separate them. Drag to turn the model.</p></div>
+      <div class="cap"><h2>Interface</h2><p>The part people touch. I build it with React and HTML.</p></div>
+      <div class="cap"><h2>API</h2><p>REST APIs and microservices in Spring Boot and Spring MVC, where the business logic lives.</p></div>
+      <div class="cap"><h2>Security</h2><p>Spring Security checks who is asking and what they are allowed to do.</p></div>
+      <div class="cap"><h2>Data access</h2><p>Hibernate and JDBC turn Java objects into rows and back again.</p></div>
+      <div class="cap"><h2>Database</h2><p>MySQL and PostgreSQL. I write the queries, tune them, and migrate the data.</p></div>
+    </div>
+    <div class="send"><button class="btn" id="send">Send a request</button><span id="log" role="status"></span></div>
+    <div class="scene" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="project"><div class="wrap">
+  <h2 class="big">Visibility</h2>
+  <div class="intro"><p>A sales order and inventory system. I worked on the Sales Order module, which schedules the picking and delivery of stored products.</p><p>The model below is a simplified illustration of that job. Choose up to three products, then schedule the pick.</p></div>
+  <div class="plan">
+    <div class="floor" role="group" aria-label="Model warehouse with six product racks"><canvas id="depot" aria-hidden="true"></canvas><div class="pins"></div></div>
+    <div class="desk">
+      <h3>Sales order</h3>
+      <ul id="order"></ul>
+      <button class="btn" id="pick">Schedule the pick</button>
+      <p id="said" role="status">Choose a rack to begin.</p>
+      <ol class="steps"><li>Ordered</li><li>Scheduled</li><li>Picked</li><li>Delivered</li></ol>
+    </div>
+  </div>
+  <div class="facts">
+    <div><h3>Java on the back end</h3><p>I focused on backend development and the core functions the rest of the project is built on.</p></div>
+    <div><h3>Joined to inventory</h3><p>Orders had to work smoothly with the inventory and order management processes around them.</p></div>
+    <div><h3>MySQL underneath</h3><p>I optimised queries so order data could be stored and retrieved efficiently.</p></div>
+  </div>
+</div></section>
+
+<section id="skills"><div class="wrap">
+  <h2>What I work with</h2>
+  <div class="ask" role="group" aria-label="Filter skills"></div>
+  <ul class="list"></ul>
+  <p id="count" role="status"></p>
+</div></section>
+</main>
+
+<footer id="contact">
+  <h2 id="hello" lang="en">Hello</h2>
+  <div class="foot">
+    <div><div class="lang" role="group" aria-label="Languages I speak"></div>
+    <p>I speak English and Tamil fluently, and intermediate Hindi. I live in Erode, Tamil Nadu. If you have a role or a project in mind, write to me.</p></div>
+    <div class="mail"><a href="mailto:wd2324109@gmail.com">wd2324109@gmail.com</a><button class="btn" id="copy">Copy email</button></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+<script src="field.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

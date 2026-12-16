@@ -1,0 +1,178 @@
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,120):ms));
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+const ease=x=>x*x*(3-2*x);
+const F=window.Field;
+
+/* ---------- smooth scroll ---------- */
+let lenis=null;
+if(window.Lenis&&!calm){lenis=new Lenis({lerp:.1,anchors:true});const tick=t=>{lenis.raf(t);requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+const glide=y=>lenis?lenis.scrollTo(y):scrollTo({top:y,behavior:calm?'auto':'smooth'});
+
+/* ---------- opening ---------- */
+$('h1').innerHTML=[...'Gowtham G'].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+const title=$('h1');
+const fitTitle=()=>{title.style.setProperty('--fit','100px');const w=$$('span',title).reduce((s,x)=>s+x.getBoundingClientRect().width,0);title.style.setProperty('--fit',(document.documentElement.clientWidth*.965/w*100).toFixed(1)+'px')};
+document.fonts.ready.then(fitTitle); addEventListener('resize',fitTitle);
+F.ready.then(()=>document.documentElement.classList.add('ready'));
+const line=$('#say p'); line.innerHTML=line.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');
+const words=$$('span',line);
+
+/* ---------- work: five stops on a model railway ---------- */
+const stops=[
+ ['Kongu','B.Sc. Computer Systems and Design','Kongu Engineering College','2020 to 2024',2020],
+ ['TVS','Java Developer Trainee','TVS Supply Chain Solutions','2024 to 2025',2024,['Developed and maintained web applications in Java SE and Java EE, with business logic and database integration.','Built REST APIs and microservices with Spring Boot and Spring MVC, using Spring Security for authentication and authorization.','Managed CRUD operations, optimised queries and migrated data in MySQL and PostgreSQL with Hibernate and JDBC.']],
+ ['MCA','Master of Computer Applications','Erode Sengunthar Engineering College','2024 to 2026',2024],
+ ['Intern','Intern, Administration and Quality Assurance','Tamilnadu Model School','2026, until June',2026,['Verified student admission records and supporting documents for accuracy and completeness.','Helped the quality team keep documents and data up to standard.']],
+ ['Now','Program Associate','Tamilnadu Model School','June 2026 to now',2026,['I work as the team’s full stack software developer.','I joined the school as an intern and moved into this role when the internship ended.']]];
+$('.stops').innerHTML=stops.map(([s,t,o,d,y,li],i)=>`<article class="stop${i?'':' on'}"><h3>${t}</h3><p class="at">${o}</p><p>${d}</p>${li?`<ul>${li.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}</article>`).join('');
+$('.halts').innerHTML=stops.map(([s],i)=>`<button data-i="${i}">${s}</button>`).join('');
+const year=$('.year'); year.innerHTML=[...'2020'].map(()=>`<span><b>${[...'0123456789'].map(d=>`<i>${d}</i>`).join('')}</b></span>`).join('');
+const digits=$$('b',year), setYear=y=>[...String(y)].forEach((d,i)=>digits[i].style.transform=`translateY(${-10*d}%)`);
+const halts=$$('.halts button'), told=$$('.stop'); let stop=-1, rail=null;
+
+/* ---------- one scroll reader drives everything ---------- */
+const S=Object.fromEntries(['top','say','work','journey','stack','project','skills','contact'].map(id=>[id,$('#'+id)]));
+const caps=$$('.cap'), links=$$('nav div a'), parts=links.map(l=>$(l.hash));
+let spin=-42, tilt=57, at=0; const page=document.documentElement;
+const read=()=>{
+  const h=innerHeight, top=el=>el.getBoundingClientRect().top, enter=(el,a=0,b=1)=>clamp((1-top(el)/h-a)/(b-a));
+  const a=ease(clamp(scrollY/h/.95)), b=ease(enter(S.work,0,1)), c=ease(enter(S.stack,.05,1)), d=enter(S.contact,.1,1);
+  F.progress=.5*a+.5*b+c+(c>=1?d:0);
+  F.hidden=(top(S.project)<=0&&S.skills.getBoundingClientRect().bottom>=h)||(top(S.journey)<=0&&S.journey.getBoundingClientRect().bottom>=h);
+
+  const q=clamp(-top(S.say)/(S.say.offsetHeight-h)); words.forEach((w,i)=>w.classList.toggle('in',q*1.25>=(i+.5)/words.length));
+
+  const J=clamp(-top(S.journey)/(S.journey.offsetHeight-h)), u=J*5, now=Math.min(4,Math.floor(u)+(u%1>.8?1:0)); rail&&rail.set(J);
+  if(now!==stop){stop=now;told.forEach((x,i)=>x.classList.toggle('on',i===now));halts.forEach((x,i)=>i===now?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));setYear(stops[now][4])}
+
+  /* the page colour behind the tiles: blue, then white for the bridge, yellow for the layers, blue again */
+  page.style.background=top(S.contact)<h?'var(--blue)':top(S.stack)<h?'var(--sun)':`color-mix(in srgb,#fff ${Math.round(b*100)}%,var(--blue))`;
+  const T=clamp(-top(S.stack)/(S.stack.offsetHeight-h))*6, step=Math.min(5,Math.floor(T));
+  if(step!==at){caps[at].classList.remove('on');caps[step].classList.add('on');at=step}
+  F.explode=ease(clamp(T/.9)); F.active=step-1; F.rz=spin+T*6; F.rx=tilt;
+
+  let here=-1; parts.forEach((p,i)=>{if(top(p)<h*.4)here=i}); links.forEach((l,i)=>l.classList.toggle('on',i===here));
+};
+addEventListener('scroll',read,{passive:true}); addEventListener('resize',read); read(); F.ready.then(read);
+
+$('.halts').addEventListener('click',e=>{const b=e.target.closest('button');if(b)glide(top0(S.journey)+(S.journey.offsetHeight-innerHeight)*(+b.dataset.i+.12)/5)});
+const top0=el=>el.getBoundingClientRect().top+scrollY;
+
+/* ---------- layer model: labels, drag, request ---------- */
+const scene=$('.scene'), stage=$('.stage');
+const tags=['Interface','API','Security','Data access','Database'].map(n=>{const t=document.createElement('span');t.className='tag';t.textContent=n;t.setAttribute('aria-hidden','true');stage.append(t);return t});
+F.onframe=p=>{
+  if(F.phone||!F.pile)return; const v=F.view,s=F.pile.s,g=s*(.07+.36*v.ex),show=p>1.9&&p<2.05&&v.ex>.5;
+  const cz=Math.cos(v.rz*Math.PI/180),sz=Math.sin(v.rz*Math.PI/180),cx=Math.cos(v.rx*Math.PI/180),sx=Math.sin(v.rx*Math.PI/180);
+  tags.forEach((t,i)=>{t.style.opacity=show?(F.active<0||F.active===i?1:.65):0; if(!show)return;
+    let best=[-1e9,0]; for(const [a,b] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]){
+      let x=a*s,y=b*s,z=(2-i)*g; if(F.active===i){x-=.2*s;y+=.07*s}
+      const X=x*cz-y*sz,Y=x*sz+y*cz,k=1900/(1900-(Y*sx+z*cx)),px=F.pile.x+X*k,py=F.pile.y+(Y*cx-z*sx)*k; if(px>best[0])best=[px,py]}
+    t.style.transform=`translate(${best[0]+14}px,${best[1]-12}px)`});
+};
+let drag=null;
+scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,z:spin,r:tilt};scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointermove',e=>{if(!drag)return;spin=drag.z-(e.clientX-drag.x)*.4;tilt=clamp(drag.r-(e.clientY-drag.y)*.2,30,78);read()});
+for(const n of ['pointerup','pointercancel'])scene.addEventListener(n,()=>drag=null);
+
+const log=$('#log'), send=$('#send'), says=['Click received','GET /gowtham','Allowed in','Looking up the row','Found it'];
+const slide=(a,b,ms)=>new Promise(done=>{const st=performance.now();const f=()=>{const q=clamp((performance.now()-st)/ms);F.pulse=a+(b-a)*ease(q);q<1?setTimeout(f,16):done()};f()});
+send.onclick=async()=>{
+  send.disabled=true;
+  for(let i=0;i<5;i++){await slide(i-1,i,calm?1:320);log.textContent=says[i];await wait(340)}
+  log.textContent='Sending it back';await slide(4,-1.6,calm?1:1000);F.pulse=-9;
+  log.textContent='200 OK: Gowtham G, Erode, Tamil Nadu';send.textContent='Send it again';send.disabled=false;
+};
+
+/* ---------- model warehouse ---------- */
+const goods=['Boxes','Tyres','Drums','Crates','Pipes','Sacks'], stock=goods.map(()=>4); let order=[], busy=false, depot=null;
+const floor=$('.floor'), pinBox=$('.pins'); pinBox.innerHTML=goods.map((g,i)=>`<button data-i="${i}"></button>`).join('');
+const pins=$$('button',pinBox), said=$('#said'), pick=$('#pick'), steps=$$('.steps li');
+const mark=n=>steps.forEach((x,i)=>x.classList.toggle('on',i<n));
+const paint=()=>{
+  pins.forEach((b,i)=>{b.textContent=F.phone?`${goods[i]} ${stock[i]}`:`${goods[i]}, ${stock[i]} left`;b.setAttribute('aria-label',`${goods[i]}, ${stock[i]} left`);b.setAttribute('aria-pressed',order.includes(i))});
+  $('#order').innerHTML=order.length?order.map(i=>`<li>${goods[i]}<button data-i="${i}" aria-label="Remove ${goods[i]}" ${busy?'hidden':''}>Remove</button></li>`).join(''):'<li class="empty">No products yet. Choose a rack in the model.</li>';
+  pick.disabled=busy||!order.length;if(!busy)mark(order.length?1:0);if(depot){depot.select(order);if(!busy)depot.stock(stock)}
+};
+const toggle=i=>{
+  if(busy)return;
+  if(order.includes(i))order=order.filter(x=>x!==i);
+  else if(order.length>2){said.textContent='One pick carries three products. Remove one first.';return}
+  else if(!stock[i]){stock[i]=4;said.textContent=`${goods[i]} had run out, so the rack was refilled.`;paint();return}
+  else order.push(i);
+  said.textContent=order.length?'Ready to schedule.':'Choose a rack to begin.';paint();
+};
+pinBox.addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggle(+b.dataset.i)});
+$('#order').addEventListener('click',e=>{const b=e.target.closest('button');if(b)toggle(+b.dataset.i)});
+pick.onclick=async()=>{
+  busy=true;paint();mark(2);
+  const route=[...order].sort((a,b)=>b%3-a%3), x=i=>75+(i%3)*140, D=depot||{move:()=>wait(200),take:()=>wait(200),load:()=>wait(200),leave:()=>wait(200),back:()=>wait(200)};
+  for(const [n,i] of route.entries()){
+    said.textContent=`Going to ${goods[i].toLowerCase()}.`;
+    await D.move(x(i),200);await D.move(x(i),i<3?142:258);await D.take(i,stock[i],n);stock[i]--;paint();await D.move(x(i),200);
+  }
+  mark(3);said.textContent='All picked. Loading the truck.';await D.move(400,200);await D.load();await wait(250);await D.leave();
+  depot&&depot.cheer();mark(4);said.textContent=`Delivered ${route.length} ${route.length>1?'products':'product'}. Stock is up to date.`;
+  await wait(500);await D.back();order=[];busy=false;paint();mark(4);
+};
+paint(); addEventListener('resize',()=>paint());
+
+/* ---------- miniature Gowtham: where he stands for each part of the page ---------- */
+const ruler=document.createElement('canvas').getContext('2d');
+/* the line a figure can stand on: the top of a small letter, inside a line of display type */
+const perch=(el,ch)=>{const c=getComputedStyle(el),fs=parseFloat(c.fontSize),lh=parseFloat(c.lineHeight)||fs;ruler.font=`${c.fontWeight} ${fs}px "Gabarito"`;const m=ruler.measureText(ch);return (lh-m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2+m.fontBoundingBoxAscent-m.actualBoundingBoxAscent};
+const mix=(a,b,t)=>a+(b-a)*clamp(t), planBox=$('.plan'), skillHead=$('#skills h2');
+const where=()=>{
+  const h=innerHeight,w=document.documentElement.clientWidth,ph=F.phone,floorY=h-(ph?6:16),top=e=>e.getBoundingClientRect().top;
+  let g;
+  if(top(S.contact)<h*.5){const b=hello.getBoundingClientRect(),n=document.createRange();n.selectNodeContents(hello);const q=n.getBoundingClientRect(),fs=parseFloat(getComputedStyle(hello).fontSize),en=hello.lang==='en';
+    g={key:'contact'+hello.lang,x:q.right-fs*(en?.27:.45),y:b.top+(en?perch(hello,'o'):b.height*.24),outfit:'suit',left:true,line:'Thanks for walking with me.'}}
+  else if(top(S.skills)<h*.5){const b=skillHead.getBoundingClientRect();g=b.bottom>(ph?190:170)&&b.bottom<h-30?{key:'skillhead',x:w*mix(ph?.84:.62,ph?.84:.8,1-b.bottom/h),y:b.bottom,outfit:'shirt',line:'Try the filters below.'}:{key:'skillfloor',x:w*(ph?.86:.93),y:floorY,outfit:'shirt'}}
+  else if(top(S.project)<h*.5){const b=planBox.getBoundingClientRect();
+    if(b.top<(ph?170:190)&&b.bottom>h*.42)g={key:'depot',hide:'depot',x:b.left+b.width*(ph?.7:.48),y:Math.max(190,b.top+b.height*.4),outfit:'shirt'};
+    else if(b.top>=(ph?170:190)&&b.top<h-30)g={key:'plan',x:mix(b.right-90,b.left+b.width*(ph?.7:.48),1-(b.top-190)/(h-220)),y:b.top,outfit:'shirt'};
+    else g={key:'projfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
+  else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g={key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}
+  else if(top(S.journey)<h*.45)g={key:'train',hide:'train',x:w*.72,y:h*.62,outfit:'shirt'};
+  else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'The train leaves from here.'};
+  else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
+  else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Scroll, and I’ll walk you through.'}}
+  if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot';
+  talk(g); return g;
+};
+const meBox=$('#me'), bubble=$('#me p'); let mini=null, heard=new Set(), hush=0, lastLine='', since=0, sinceKey='';
+const speak=(s,ms=3600)=>{bubble.textContent=s;meBox.classList.add('talk');clearTimeout(hush);hush=setTimeout(()=>meBox.classList.remove('talk'),ms)};
+/* he says one thing per section, once he has arrived */
+const talk=g=>{const t=performance.now();if(g.key!==sinceKey){sinceKey=g.key;since=t;lastLine=g.line||'';meBox.classList.remove('talk')}
+  if(g.line&&!heard.has(g.key)&&t-since>700&&mini&&mini.landed){heard.add(g.key);speak(g.line);if(/^(name|contact)/.test(g.key))mini.wave()}};
+$('#me button').addEventListener('click',()=>{mini&&mini.wave();speak(lastLine||'Hello!')});
+const meet=M=>{mini=M.walker(meBox,where)};
+
+/* the models load once the page itself is up */
+F.ready.then(()=>import('./mini.js')).then(M=>{
+  rail=M.railway($('#rail'));read();
+  depot=M.warehouse($('#depot'),pins);depot.onpick=toggle;depot.stock(stock);paint();
+  setTimeout(()=>meet(M),calm?0:1500);
+}).catch(e=>{console.error(e);floor.classList.add('plain')});
+
+/* ---------- skills: group, then t = TVS, v = Visibility ---------- */
+const skills=[['Java','ltv'],['SQL','l'],['HTML','l'],['Spring Boot','ft'],['Spring MVC','ft'],['Spring Security','ft'],['React','f'],['Node.js','f'],['MySQL','dtv'],['PostgreSQL','dt'],['Hibernate','dt'],['JDBC','dt'],['Git','d'],['Windows','o'],['Linux','o']];
+const views={'':['All skills',n=>`${n} skills.`],l:['Languages',n=>`${n} languages.`],f:['Frameworks',n=>`${n} frameworks and libraries.`],d:['Tools and databases',n=>`${n} tools and databases.`],o:['Operating systems',n=>`${n} operating systems.`],t:['Used at TVS',n=>`${n} of these were part of my work at TVS Supply Chain Solutions.`],v:['Used on Visibility',n=>`${n} of these were part of my work on Visibility.`]};
+const ask=$('.ask'), list=$('.list');
+list.innerHTML=skills.map(([n,w],i)=>`<li data-w="${w}">${n}${i<skills.length-1?',':''}</li>`).join('');
+ask.innerHTML=Object.entries(views).map(([k,[n]])=>`<button data-k="${k}">${n}</button>`).join('');
+const filter=k=>{let n=0;$$('button',ask).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $$('li',list).forEach(l=>{const ok=l.dataset.w.includes(k);l.classList.toggle('off',!ok);n+=ok});$('#count').textContent=views[k][1](n)};
+ask.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)filter(b.dataset.k)}); filter('');
+
+/* ---------- contact ---------- */
+const hi=[['English','Hello','en'],['Tamil','வணக்கம்','ta'],['Hindi','नमस्ते','hi']], lang=$('.lang'), hello=$('#hello');
+lang.innerHTML=hi.map(([n],i)=>`<button data-i="${i}" aria-pressed="${!i}">${n}</button>`).join('');
+lang.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const h=hi[b.dataset.i];
+  $$('button',lang).forEach(x=>x.setAttribute('aria-pressed',x===b));hello.textContent=h[1];hello.lang=h[2];
+  if(!calm)hello.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)'})});
+$('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText('wd2324109@gmail.com');b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy email',2200)};
+}
