@@ -36,7 +36,7 @@ nav div a.on{background:var(--blue);color:#fff}
 #me.talk p{opacity:1;transform:none}
 
 /* opening */
-#top{position:relative;height:100vh;height:100svh;min-height:520px;color:#fff}
+#top{position:relative;height:100vh;height:100svh;min-height:520px;color:#fff;overflow-x:clip}
 #top>*{position:absolute}
 h1{left:0;right:0;bottom:.04em;display:flex;justify-content:center;font-size:var(--fit,19vw);line-height:1;letter-spacing:-.045em;white-space:pre;clip-path:inset(-60% 0 0 0);font-weight:900}
 h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 1s var(--pop);transition-delay:calc(var(--i)*60ms + .35s)}
