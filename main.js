@@ -136,7 +136,7 @@ const sheet=[
  ['Toolbox','box',()=>S.skills,'18.5%','42%','2%','51%',-5,'Everything in there, you can throw.'],
  ['Classroom','hall',()=>office,'67%','14%','24%','62%',8,'Help Meena, Arun and Kavya get a seat.'],
  ['Warehouse','depot',()=>planBox,'82%','21%','76%','68%',-7,'Pick an order and I’ll deliver it.'],
- ['Postcard','card',()=>S.contact,'75%','60%','51%','70%',6,'Write to me. I do read them.']];
+ ['Postcard','card',()=>S.contact,'60.5%','58%','51%','70%',6,'Write to me. I do read them.']];
 const pad=$('.stickers'), tidy=$('#tidy'); let eyesMode='',eyesTill=0; const look=(m,ms=1400)=>{eyesMode=m;eyesTill=performance.now()+ms};
 pad.innerHTML=sheet.map(([n,k,,x,y,px,py],i)=>`<button class="stick" style="--i:${i};--x:${x};--y:${y};--px:${px};--py:${py}"><span><i><svg viewBox="0 0 120 94" aria-hidden="true">${art3[k]}</svg><b>${n}</b></i></span></button>`).join('');
 const sticks=$$('.stick',pad).map((el,i)=>{
@@ -189,7 +189,7 @@ title.addEventListener('pointerover',hopName);title.addEventListener('pointerdow
    for(let r=0;r<RO;r++)for(let q=0;q<CO;q++){const on=p[r-sy]?.[q-sx]==='1';g.fillStyle=on?'#ffc933':'#ffffff12';g.beginPath();g.arc((q-(CO-1)/2)*P,(r-(RO-1)/2)*P,on?4.5:2.2,0,7);g.fill()}
    g.restore()})};
  requestAnimationFrame(paint);
- S.top.addEventListener('pointerdown',e=>{if(!e.target.closest('button,h1'))setTimeout(()=>look('wide',1300),250)})}
+ S.top.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,h1'))setTimeout(()=>look('wide',1300),250)})}
 
 /* ---------- admissions portal: a small version of the seat workflow ----------
    each state: seat look, wording, who decides next, and the moves open to them */
@@ -418,7 +418,7 @@ flyBtn.onclick=async()=>{
   if(!calm){card.getAnimations().forEach(a=>a.cancel());card.animate([{transform:'translateY(60px) rotate(5deg)',opacity:0},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.34,1.56,.64,1)'})}
   flyBtn.disabled=false;if(mini&&meBox.style.visibility!=='hidden'){speak('I’ll be glad to read it!');mini.wave()}
 };
-$('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy my email',2200)};
+$('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy email',2200)};
 $('#up').onclick=()=>lenis?lenis.scrollTo(0,{duration:3.2}):scrollTo({top:0,behavior:calm?'auto':'smooth'});
 /* a click on the portrait scatters its tiles */
 for(const s of [S.top,S.contact])s.addEventListener('pointerdown',e=>{if(!e.target.closest('h1,button,a,input,textarea,label,.card')&&F.poke)F.poke(e.clientX,e.clientY)});
