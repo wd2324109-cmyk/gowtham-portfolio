@@ -140,7 +140,8 @@ const start=async()=>{
   addEventListener('resize',fit);fit();
 
   let mx=W*.5,my=H*.3,tx=mx,ty=my,push=0,p=0,ex=0,rx=57,rz=-42,prev=performance.now(),born=null;
-  addEventListener('pointermove',e=>{const v=Math.hypot(e.clientX-tx,e.clientY-ty);tx=e.clientX;ty=e.clientY;if(!calm)push=Math.min(1,push+v*.012)},{passive:true});
+  addEventListener('pointermove',e=>{const v=Math.hypot(e.clientX-tx,e.clientY-ty);tx=e.clientX;ty=e.clientY;if(!calm)push=Math.max(push,Math.min(1,push+v*.012))},{passive:true});
+  api.poke=(x,y)=>{if(calm)return;tx=mx=x;ty=my=y;push=5.5};
   const frame=now=>{
     requestAnimationFrame(frame);
     const dt=clamp(now-prev,4,120);prev=now;

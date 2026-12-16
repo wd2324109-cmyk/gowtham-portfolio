@@ -176,7 +176,10 @@ const where=()=>{
   const h=innerHeight,w=document.documentElement.clientWidth,ph=F.phone,floorY=h-(ph?6:16),top=e=>e.getBoundingClientRect().top;
   let g;
   if(top(S.contact)<h*.5){const b=hello.getBoundingClientRect(),n=document.createRange();n.selectNodeContents(hello);const q=n.getBoundingClientRect(),fs=parseFloat(getComputedStyle(hello).fontSize),en=hello.lang==='en';
-    g={key:'contact'+hello.lang,x:q.right-fs*(en?.27:.45),y:b.top+(en?perch(hello,'o'):b.height*.24),outfit:'suit',left:true,line:'Thanks for walking with me.'}}
+    g={key:'contact'+hello.lang,x:q.right-fs*(en?.27:.45),y:b.top+(en?perch(hello,'o'):b.height*.24),outfit:'suit',left:true,line:'Thanks for walking with me.'};
+    /* measured without the folding animation, so he stays put */
+    const c={top:card.offsetTop-scrollY,right:card.offsetLeft+card.offsetWidth};if(g.y<(ph?150:190)&&c.top>(ph?110:160))g={key:'card',x:c.right-(ph?60:80),y:c.top+(ph?0:3),left:true,outfit:'suit',line:'Write me a postcard?'};
+    else if(g.y<(ph?150:190))g={key:'card',hide:'card',x:c.right-80,y:Math.max(190,c.top),outfit:'suit'}}
   else if(top(S.skills)<h*.5){const b=toolbox.getBoundingClientRect(),lip=ph?160:180;
     g=b.top>=lip&&b.top<h-20?{key:'toolbox',x:b.right-(ph?58:100),y:b.top,outfit:'shirt',left:true,line:ph?'Tap a block, or shake the box.':'Pick one up and throw it.'}
       :b.top<lip?{key:'toolbox',hide:'toolbox',x:b.right-(ph?58:100),y:Math.max(lip,b.top),outfit:'shirt'}:{key:'skillfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
@@ -266,10 +269,61 @@ list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 if(window.Matter&&!calm)document.fonts.ready.then(()=>{toys=toybox();shake.onclick=()=>toys.shake()});else shake.hidden=true;
 
 /* ---------- contact ---------- */
-const hi=[['English','Hello','en'],['Tamil','வணக்கம்','ta'],['Hindi','नमस्ते','hi']], lang=$('.lang'), hello=$('#hello');
+const hi=[['English','Hello','en'],['Tamil','வணக்கம்','ta'],['Hindi','नमस्ते','hi']], lang=$('.lang'), hello=$('#hello'), MAIL='wd2324109@gmail.com';
+const greet=i=>{const [,w,l]=hi[i];hello.lang=l;hello.setAttribute('aria-label',w);
+  /* only Latin letters can be split: Tamil and Hindi letters join up */
+  if(l==='en')hello.innerHTML=[...w].map(c=>`<span aria-hidden="true">${c}</span>`).join('');else hello.textContent=w};
+greet(0);
+hello.addEventListener('pointerover',e=>{const s=e.target.closest('#hello span');s&&hop(s)});
 lang.innerHTML=hi.map(([n],i)=>`<button data-i="${i}" aria-pressed="${!i}">${n}</button>`).join('');
-lang.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const h=hi[b.dataset.i];
-  $$('button',lang).forEach(x=>x.setAttribute('aria-pressed',x===b));hello.textContent=h[1];hello.lang=h[2];
+lang.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+  $$('button',lang).forEach(x=>x.setAttribute('aria-pressed',x===b));greet(+b.dataset.i);
   if(!calm)hello.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,easing:'cubic-bezier(.16,1,.3,1)'})});
-$('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText('wd2324109@gmail.com');b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy email',2200)};
+
+/* the time where I am */
+const clock=$('.clock'), tellTime=()=>{const f=o=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',...o}).format(new Date()),h=+f({hour:'2-digit',hourCycle:'h23'});
+  $('span',clock).textContent=`It’s ${f({hour:'numeric',minute:'2-digit',hour12:true})} in Erode`;clock.classList.toggle('night',h<6||h>=19)};
+tellTime();setInterval(tellTime,20000);
+
+/* postcard: the stamp sets the subject and a first line to start from */
+const art2={
+ job:'<svg viewBox="0 0 72 88"><rect x="14" y="36" width="44" height="32" rx="5" fill="#2746f0"/><path d="M27 36v-6a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v6" fill="none" stroke="#0e1a4a" stroke-width="5"/><path d="M14 50h44" stroke="#0e1a4a" stroke-width="4"/><rect x="31" y="46" width="10" height="9" rx="2" fill="#ffc933"/></svg>',
+ project:'<svg viewBox="0 0 72 88"><path d="M36 14c12 9 15 24 11 40H25c-4-16-1-31 11-40z" fill="#ff6b4a"/><circle cx="36" cy="36" r="6.5" fill="#fff" stroke="#0e1a4a" stroke-width="3"/><path d="M25 46 15 59l11-2zM47 46l10 13-11-2z" fill="#2746f0"/><path d="M30 58h12l-6 17z" fill="#ffc933"/></svg>',
+ hello:'<svg viewBox="0 0 72 88"><circle cx="36" cy="44" r="23" fill="#ffc933"/><circle cx="28" cy="39" r="3.2" fill="#0e1a4a"/><circle cx="44" cy="39" r="3.2" fill="#0e1a4a"/><path d="M25 49q11 13 22 0" fill="none" stroke="#0e1a4a" stroke-width="4" stroke-linecap="round"/></svg>'};
+const stampsOf={job:['A job','A role for you','Hi Gowtham, we have a role you might like…','var(--sun)'],project:['A project','A project idea','Hi Gowtham, I have an idea for a project…','var(--coral)'],hello:['Just hello','Hello from your portfolio','Hi Gowtham, I liked the train…','#8fb0ff']};
+const card=$('.card'), note=$('#note'), sender=$('#sender'), stampBox=$('.stamp'), flyBtn=$('#fly'), after=$('.after');let stampKind='job';
+$('.stamps').insertAdjacentHTML('beforeend',Object.entries(stampsOf).map(([k,[n]])=>`<label><input type="radio" name="stamp" value="${k}"${k==='job'?' checked':''}>${n}</label>`).join(''));
+const setStamp=(k,show=true)=>{stampKind=k;stampBox.innerHTML=art2[k];stampBox.style.setProperty('--tone',stampsOf[k][3]);note.placeholder=stampsOf[k][2];
+  if(show&&!calm){stampBox.animate([{transform:'translateY(-46px) rotate(14deg) scale(1.5)',opacity:0},{transform:'none',opacity:1,offset:.7,easing:'ease-out'},{transform:'scale(1.06,.95)',offset:.85},{transform:'none'}],{duration:420,easing:'ease-in'});
+    $('.mark').animate([{opacity:0,transform:'rotate(-9deg) scale(1.9)'},{opacity:0,transform:'rotate(-9deg) scale(1.9)',offset:.72},{opacity:.75,transform:'rotate(-9deg)'}],{duration:900,easing:'ease-in'})}};
+$('.stamps').addEventListener('change',e=>setStamp(e.target.value)); setStamp('job',false);
+card.addEventListener('submit',e=>{e.preventDefault();flyBtn.click()});
+
+const draft=()=>{const from=sender.value.trim(),body=(note.value.trim()||stampsOf[stampKind][2])+(from?`\n\n${from}`:'');return `mailto:${MAIL}?subject=${encodeURIComponent(stampsOf[stampKind][1])}&body=${encodeURIComponent(body)}`};
+/* the card folds up, loops over the page and leaves; the draft opens as it goes */
+const flight=()=>new Promise(done=>{
+  const b=card.getBoundingClientRect(),w=innerWidth,h=innerHeight,x0=b.left+b.width/2,y0=clamp(b.top+b.height/2,80,h-60);
+  const plane=document.createElement('div');plane.className='plane';plane.innerHTML='<svg viewBox="0 0 130 80"><path d="M4 34 126 6 58 50z" fill="#fff"/><path d="M58 50 126 6 70 74z" fill="#dce8ff"/><path d="M58 50 126 6 50 66z" fill="#9db4f5"/><path d="M50 66 58 50l8 9z" fill="#c9d6f5"/></svg>';
+  const P=[[x0,y0],[x0+w*.1,y0-h*.02],[w*.62,h*.62],[w*.8,h*.36],[w*.66,h*.16],[w*.5,h*.3],[w*.66,h*.44],[w*.9,h*.22],[w*1.16,-h*.12]];
+  const at=q=>{const s=q*(P.length-1),i=Math.min(P.length-2,Math.floor(s)),f=s-i,p=n=>P[clamp(n,0,P.length-1)],c=k=>{const a=p(i-1)[k],b=p(i)[k],d=p(i+1)[k],e=p(i+2)[k];return .5*(2*b+(d-a)*f+(2*a-5*b+4*d-e)*f*f+(3*b-a-3*d+e)*f*f*f)};return [c(0),c(1)]};
+  const N=48,keys=[];let turn=0,last=null;for(let i=0;i<=N;i++){const q=i/N,[x,y]=at(q),[u,v]=at(Math.min(1,q+.01)),[m,n]=at(Math.max(0,q-.01));let a=Math.atan2(v-n,u-m)*57.3;if(last!==null){while(a+turn-last>180)turn-=360;while(a+turn-last<-180)turn+=360}a+=turn;last=a;keys.push({transform:`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${(a+12).toFixed(1)}deg) scale(${(q<.06?.3+q*11:1-.25*q).toFixed(2)})`})}
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','trail');const line=Array.from({length:80},(_,i)=>at(i/79)).map(([x,y],i)=>`${i?'L':'M'}${x.toFixed(0)} ${y.toFixed(0)}`).join('');
+  svg.innerHTML=`<defs><mask id="tm"><path d="${line}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="1" stroke-dashoffset="1"/></mask></defs><path d="${line}" mask="url(#tm)" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 15"/>`;
+  card.animate([{transform:'none',opacity:1},{transform:'scale(1,.5)',opacity:1,offset:.45},{transform:'scale(.22,.12) rotate(-8deg)',opacity:0}],{duration:420,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'}).onfinish=()=>{
+    document.body.append(svg,plane);const t=2700;$('mask path',svg).animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:t,fill:'forwards',easing:'ease-in-out'});
+    setTimeout(()=>F.poke&&F.poke(w*.72,h*.3),t*.5);
+    plane.animate(keys,{duration:t,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>{plane.remove();svg.animate([{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>svg.remove();done()}}});
+flyBtn.onclick=async()=>{
+  const url=draft();flyBtn.disabled=true;if(mini)mini.wave();
+  /* a paused tab must not hold the letter back */
+  if(!calm)await Promise.race([flight(),wait(4600)]);$$('.plane,.trail').forEach(x=>x.remove());
+  const a=document.createElement('a');a.href=url;document.body.append(a);a.click();a.remove();
+  after.textContent=`Your draft should be open in your email app, ready to send. If nothing opened, write to ${MAIL}.`;
+  if(!calm){card.getAnimations().forEach(a=>a.cancel());card.animate([{transform:'translateY(60px) rotate(5deg)',opacity:0},{transform:'none',opacity:1}],{duration:700,easing:'cubic-bezier(.34,1.56,.64,1)'})}
+  flyBtn.disabled=false;if(mini&&meBox.style.visibility!=='hidden'){speak('I’ll be glad to read it!');mini.wave()}
+};
+$('#copy').onclick=async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(MAIL);b.textContent='Email copied'}catch{b.textContent='Select the address to copy it'}setTimeout(()=>b.textContent='Copy my email',2200)};
+$('#up').onclick=()=>lenis?lenis.scrollTo(0,{duration:3.2}):scrollTo({top:0,behavior:calm?'auto':'smooth'});
+/* a click on the portrait scatters its tiles */
+for(const s of [S.top,S.contact])s.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a,input,textarea,label,.card')&&F.poke)F.poke(e.clientX,e.clientY)});
 }

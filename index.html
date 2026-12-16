@@ -111,9 +111,22 @@
 <footer id="contact">
   <h2 id="hello" lang="en">Hello</h2>
   <div class="foot">
-    <div><div class="lang" role="group" aria-label="Languages I speak"></div>
-    <p>I speak English and Tamil fluently, and intermediate Hindi. I live in Erode, Tamil Nadu. If you have a role or a project in mind, write to me.</p></div>
-    <div class="mail"><a href="mailto:wd2324109@gmail.com">wd2324109@gmail.com</a><button class="btn" id="copy">Copy email</button></div>
+    <div class="greet"><div class="lang" role="group" aria-label="Languages I speak"></div></div>
+    <form class="card" novalidate>
+      <div class="words">
+        <label for="note">Write me a postcard</label>
+        <textarea id="note" rows="3" maxlength="900"></textarea>
+        <label class="from" for="sender">From <input id="sender" autocomplete="name" maxlength="60" placeholder="your name"></label>
+      </div>
+      <div class="side">
+        <div class="spot" aria-hidden="true"><div class="stamp"></div><svg class="mark" viewBox="0 0 120 60"><g fill="none" stroke="#0e1a4a" stroke-width="2.5"><circle cx="32" cy="30" r="25"/><circle cx="32" cy="30" r="18"/><path d="M60 16q10-7 20 0t20 0 18-2M60 26q10-7 20 0t20 0 18-2M60 36q10-7 20 0t20 0 18-2M60 46q10-7 20 0t20 0 18-2"/></g><text x="32" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#0e1a4a">ERODE</text></svg></div>
+        <p class="to">Gowtham G<br>Erode, India</p>
+      </div>
+      <fieldset class="stamps"><legend>Choose a stamp</legend></fieldset>
+    </form>
+    <div class="mail"><button class="btn" id="fly">Send the postcard</button><button class="btn ghost" id="copy">Copy my email</button></div>
+    <p class="after" role="status">This opens as a draft in your email app, to <a href="mailto:wd2324109@gmail.com">wd2324109@gmail.com</a>.</p>
+    <div class="close"><p class="clock"><i aria-hidden="true"></i><span></span></p><button id="up">Back to the top</button></div>
   </div>
 </footer>
 
