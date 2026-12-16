@@ -35,13 +35,13 @@ const halts=$$('.halts button'), told=$$('.stop'); let stop=-1, rail=null;
 
 /* ---------- one scroll reader drives everything ---------- */
 const S=Object.fromEntries(['top','say','work','journey','stack','project','skills','contact'].map(id=>[id,$('#'+id)]));
-const caps=$$('.cap'), links=$$('nav div a'), parts=links.map(l=>$(l.hash));
+let tower=null;const caps=$$('.cap'), links=$$('nav div a'), parts=links.map(l=>$(l.hash));
 let spin=-42, tilt=57, at=0; const page=document.documentElement;
 const read=()=>{
   const h=innerHeight, top=el=>el.getBoundingClientRect().top, enter=(el,a=0,b=1)=>clamp((1-top(el)/h-a)/(b-a));
   const a=ease(clamp(scrollY/h/.95)), b=ease(enter(S.work,0,1)), c=ease(enter(S.stack,.05,1)), d=enter(S.contact,.1,1);
   F.progress=.5*a+.5*b+c+(c>=1?d:0);
-  F.hidden=(top(S.project)<=0&&S.skills.getBoundingClientRect().bottom>=h)||(top(S.journey)<=0&&S.journey.getBoundingClientRect().bottom>=h);
+  const past=S.skills.getBoundingClientRect().bottom>=h;F.hidden=(top(tower?S.journey:S.project)<=0&&past)||(top(S.journey)<=0&&S.journey.getBoundingClientRect().bottom>=h);page.classList.toggle('bare',!!tower&&F.hidden);
 
   const q=clamp(-top(S.say)/(S.say.offsetHeight-h)); words.forEach((w,i)=>w.classList.toggle('in',q*1.25>=(i+.5)/words.length));
 
@@ -52,7 +52,7 @@ const read=()=>{
   page.style.background=top(S.contact)<h?'var(--blue)':top(S.stack)<h?'var(--sun)':`color-mix(in srgb,#fff ${Math.round(b*100)}%,var(--blue))`;
   const T=clamp(-top(S.stack)/(S.stack.offsetHeight-h))*6, step=Math.min(5,Math.floor(T));
   if(step!==at){caps[at].classList.remove('on');caps[step].classList.add('on');at=step}
-  F.explode=ease(clamp(T/.9)); F.active=step-1; F.rz=spin+T*6; F.rx=tilt;
+  tower&&tower.set(step);F.explode=ease(clamp(T/.9)); F.active=step-1; F.rz=spin+T*6; F.rx=tilt;
 
   let here=-1; parts.forEach((p,i)=>{if(top(p)<h*.4)here=i}); links.forEach((l,i)=>l.classList.toggle('on',i===here));
 };
@@ -65,7 +65,7 @@ const top0=el=>el.getBoundingClientRect().top+scrollY;
 const scene=$('.scene'), stage=$('.stage');
 const tags=['Interface','API','Security','Data access','Database'].map(n=>{const t=document.createElement('span');t.className='tag';t.textContent=n;t.setAttribute('aria-hidden','true');stage.append(t);return t});
 F.onframe=p=>{
-  if(F.phone||!F.pile)return; const v=F.view,s=F.pile.s,g=s*(.07+.36*v.ex),show=p>1.9&&p<2.05&&v.ex>.5;
+  if(tower||F.phone||!F.pile)return; const v=F.view,s=F.pile.s,g=s*(.07+.36*v.ex),show=p>1.9&&p<2.05&&v.ex>.5;
   const cz=Math.cos(v.rz*Math.PI/180),sz=Math.sin(v.rz*Math.PI/180),cx=Math.cos(v.rx*Math.PI/180),sx=Math.sin(v.rx*Math.PI/180);
   tags.forEach((t,i)=>{t.style.opacity=show?(F.active<0||F.active===i?1:.65):0; if(!show)return;
     let best=[-1e9,0]; for(const [a,b] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]){
@@ -74,13 +74,17 @@ F.onframe=p=>{
     t.style.transform=`translate(${best[0]+14}px,${best[1]-12}px)`});
 };
 let drag=null;
-scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,z:spin,r:tilt};scene.setPointerCapture(e.pointerId)});
+scene.addEventListener('pointerdown',e=>{if(tower)return;drag={x:e.clientX,y:e.clientY,z:spin,r:tilt};scene.setPointerCapture(e.pointerId)});
 scene.addEventListener('pointermove',e=>{if(!drag)return;spin=drag.z-(e.clientX-drag.x)*.4;tilt=clamp(drag.r-(e.clientY-drag.y)*.2,30,78);read()});
 for(const n of ['pointerup','pointercancel'])scene.addEventListener(n,()=>drag=null);
 
 const log=$('#log'), send=$('#send'), says=['Click received','GET /gowtham','Allowed in','Looking up the row','Found it'];
 const slide=(a,b,ms)=>new Promise(done=>{const st=performance.now();const f=()=>{const q=clamp((performance.now()-st)/ms);F.pulse=a+(b-a)*ease(q);q<1?setTimeout(f,16):done()};f()});
+const sneak=$('#sneak'), tell=t=>log.textContent=t;
+const errand=async k=>{send.disabled=sneak.disabled=true;await tower[k](tell);send.textContent='Send it again';send.disabled=sneak.disabled=false};
+sneak.onclick=()=>errand('sneak');
 send.onclick=async()=>{
+  if(tower)return errand('send');
   send.disabled=true;
   for(let i=0;i<5;i++){await slide(i-1,i,calm?1:320);log.textContent=says[i];await wait(340)}
   log.textContent='Sending it back';await slide(4,-1.6,calm?1:1000);F.pulse=-9;
@@ -189,12 +193,12 @@ const where=()=>{
     else if(b.top<(ph?170:190)&&b.bottom>h*.42)g={key:'depot',hide:'depot',x:b.left+b.width*(ph?.7:.48),y:Math.max(190,b.top+b.height*.4),outfit:'shirt'};
     else if(b.top>=(ph?170:190)&&b.top<h-30)g={key:'plan',x:mix(b.right-90,b.left+b.width*(ph?.7:.48),1-(b.top-190)/(h-220)),y:b.top,outfit:'shirt'};
     else g={key:'projfloor',x:w*(ph?.84:.9),y:floorY,outfit:'shirt'}}
-  else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g={key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}
+  else if(top(S.stack)<h*.5){const T=-top(S.stack)/(S.stack.offsetHeight-h);g=tower?{key:'tower',hide:'tower',x:w*(ph?.8:.82),y:h*.6,outfit:'suit'}:{key:'stack',x:w*mix(.1,ph?.85:.44,T),y:floorY,outfit:'suit',line:'Drag the model, it turns.'}}
   else if(top(S.journey)<h*.45)g={key:'train',hide:'train',x:w*.72,y:h*.62,outfit:'shirt'};
   else if(top(S.work)<h*.5)g={key:'work',x:w*mix(ph?.2:.56,ph?.8:.84,(h*.5-top(S.work))/(h*1.1)),y:floorY,outfit:'shirt',line:'The train leaves from here.'};
   else if(scrollY>h*.42)g={key:'say',x:w*mix(ph?.14:.07,ph?.86:.5,(scrollY-h*.42)/(S.say.offsetHeight-h*.3)),y:floorY,outfit:'suit'};
   else{const a=$$('span',title),o=a[1].getBoundingClientRect(),m=a[2].getBoundingClientRect(),b=title.getBoundingClientRect();g={key:'name',x:mix(o.left+o.width/2,m.left+m.width*.6,scrollY/(h*.36)),y:b.top+perch(title,'o'),outfit:'suit',line:'Scroll, and I’ll walk you through.'}}
-  if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office';
+  if(rail)rail.rider=g.hide==='train'; if(depot)depot.boss=g.hide==='depot'; if(hall)hall.me=g.hide==='office'; if(tower)tower.me=g.hide==='tower';
   talk(g); return g;
 };
 const meBox=$('#me'), bubble=$('#me p'); let mini=null, heard=new Set(), hush=0, lastLine='', since=0, sinceKey='';
@@ -209,6 +213,9 @@ const meet=M=>{mini=M.walker(meBox,where)};
 F.ready.then(()=>import('./mini.js')).then(M=>{
   rail=M.railway($('#rail'));read();
   try{hall=M.classroom($('#hall'),nameTags);hall.fill(others,pupils);hall.onpick=i=>{who=i;showPupil()};hall.recount=showPupil;$('.room').classList.add('live');showPupil()}catch(e){hall=null;console.error(e)}
+  try{tower=M.tower($('#tower'));tags.forEach(t=>t.remove());stage.classList.add('live');sneak.hidden=false;
+    $('.cap p').textContent='Keep scrolling and I’ll ride the lift down, floor by floor. Choose a floor to jump to it.';
+    tower.onpick=i=>glide(top0(S.stack)+(S.stack.offsetHeight-innerHeight)*(i+1.5)/6);read()}catch(e){tower=null;console.error(e)}
   depot=M.warehouse($('#depot'),pins);depot.onpick=toggle;depot.stock(stock);paint();
   setTimeout(()=>meet(M),calm?0:1500);
 }).catch(e=>{console.error(e);floor.classList.add('plain')});

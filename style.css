@@ -94,6 +94,11 @@ h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 
 .send .btn:disabled{background:#0e1a4a24;color:var(--navy);box-shadow:none}
 .scene{position:absolute;inset:0 0 0 42%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .scene:active{cursor:grabbing}
+.scene canvas{display:none;width:100%;height:100%;touch-action:pan-y}.stage.live .scene canvas{display:block;-webkit-mask:linear-gradient(90deg,transparent,#000 5%);mask:linear-gradient(90deg,transparent,#000 5%)}
+.stage.live .caps,.stage.live .send{width:36vw}
+.send .sly{background:#fff;color:var(--navy);box-shadow:0 5px 0 #0e1a4a38}.send .sly:hover{background:#fff;box-shadow:0 7px 0 #0e1a4a38}
+#log{flex-basis:100%;min-height:1.5em}
+#field{transition:opacity .35s}.bare #field{opacity:0}
 .tag{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:16px;opacity:0;transition:opacity .4s}
 
 /* project */
@@ -267,8 +272,8 @@ h1 span{display:block;flex:none;transform:translateY(105%);transition:transform 
   .soft{-webkit-mask:linear-gradient(transparent 82%,#000);mask:linear-gradient(transparent 82%,#000)}
   .halts{left:8px;right:8px;bottom:10px;transform:none}.halts button{flex:1;padding:0 2px;font-size:14px}
   .stage{justify-content:flex-start;padding-top:84px}
-  .caps,.send{width:100%}.caps{align-items:start;min-height:190px}.cap p{margin-top:12px;font-size:18px}.send{margin-top:0}
-  .scene{inset:330px 0 0}.tag{display:none}
+  .caps,.send{width:100%}.caps{align-items:start;min-height:190px}.cap p{margin-top:12px;font-size:18px}.send{margin-top:0}.stage.live .caps,.stage.live .send{width:100%}.send .btn{padding:0 16px}
+  .scene{inset:330px 0 0}.stage.live .scene{top:362px}.tag{display:none}
   #contact{min-height:100vh;min-height:100svh;padding-top:46vh}#hello{font-size:25vw}#hello:not([lang=en]){font-size:15vw}
   .foot{width:auto;margin:0 calc(var(--gut)*-1);padding:14px var(--gut) 8px;background:linear-gradient(transparent,var(--blue) 70px)}
   .card{grid-template-columns:minmax(0,1fr);padding:20px;gap:14px;transform:none}.side{border:0;padding:0;flex-direction:row;align-items:flex-end;order:-1}.to{flex:1}.mark{width:104px;top:56px;right:-34px}.stamp{margin-left:0}.mail .btn{flex:1 1 auto;padding:0 16px}.stamps label{padding:0 10px}
